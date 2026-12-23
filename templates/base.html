@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ settings.company_name }} | Web Development & IT Solutions, Dhaka</title>
+    <meta name="description" content="{{ settings.hero_subtitle }}">
+    <link rel="icon" type="image/png" href="/static/img/piccoit-icon.png">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              navy: { DEFAULT: '#0A1628', 800: '#0E2138', 700: '#122A45', 600: '#1B3A5C', 900: '#060D18' },
+              brand: { DEFAULT: '#F97316', dark: '#EA580C', light: '#FB923C', soft: '#FFF7ED' }
+            },
+            fontFamily: {
+              display: ['"Plus Jakarta Sans"', 'sans-serif'],
+              body: ['Inter', 'sans-serif']
+            }
+          }
+        }
+      }
+    </script>
+    <style>
+      html { scroll-behavior: smooth; }
+      body { font-family: 'Inter', sans-serif; }
+      h1, h2, h3, .font-display { font-family: 'Plus Jakarta Sans', sans-serif; }
+      .text-gradient { background: linear-gradient(90deg, #FB923C, #F97316, #EA580C); -webkit-background-clip: text; background-clip: text; color: transparent; }
+      .hero-grid { background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px); background-size: 44px 44px; }
+      @keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+      @keyframes floaty2 { 0%,100% { transform: translateY(0); } 50% { transform: translateY(10px); } }
+      @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+      @keyframes pulse-glow { 0%,100% { opacity:.55; } 50% { opacity:1; } }
+      .animate-floaty { animation: floaty 5s ease-in-out infinite; }
+      .animate-floaty2 { animation: floaty2 6s ease-in-out infinite; }
+      .animate-marquee { animation: marquee 28s linear infinite; }
+      .animate-glow { animation: pulse-glow 4s ease-in-out infinite; }
+      .reveal { opacity: 0; transform: translateY(28px); transition: opacity .7s ease, transform .7s ease; }
+      .reveal.visible { opacity: 1; transform: translateY(0); }
+      .card-lift { transition: transform .35s ease, box-shadow .35s ease, border-color .35s ease; }
+      .card-lift:hover { transform: translateY(-8px); box-shadow: 0 24px 48px -16px rgba(10,22,40,.25); }
+      .link-underline { position: relative; }
+      .link-underline::after { content:''; position:absolute; left:0; bottom:-4px; height:2px; width:0; background:#F97316; transition:width .3s ease; border-radius:2px; }
+      .link-underline:hover::after, .link-underline.active::after { width:100%; }
+    </style>
+
+    <!-- Google Ads Global Site Tag (gtag.js) -->
+    {% if settings.google_ads_id and settings.google_ads_id != 'AW-XXXXXXXXX' %}
+    <script async src="https://www.googletagmanager.com/gtag/js?id={{ settings.google_ads_id }}"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', '{{ settings.google_ads_id }}');
+    </script>
+    {% endif %}
+</head>
+<body class="bg-white text-slate-700 antialiased flex flex-col min-h-screen font-body">
+
+    {% block content %}{% endblock %}
+
+    <!-- Google Ads Conversion Event (যখন ইউজার কন্টাক্ট ফর্ম সাবমিট করবে) -->
+    {% if session.pop('lead_submitted', False) and settings.google_ads_id and settings.conversion_label %}
+    <script>
+      gtag('event', 'conversion', {
+          'send_to': '{{ settings.google_ads_id }}/{{ settings.conversion_label }}'
+      });
+    </script>
+    {% endif %}
+
+    <script>
+      // Scroll-reveal animations
+      (function(){
+        var els = document.querySelectorAll('.reveal');
+        if (!('IntersectionObserver' in window)) { els.forEach(function(e){ e.classList.add('visible'); }); return; }
+        var io = new IntersectionObserver(function(entries){
+          entries.forEach(function(en){ if (en.isIntersecting) { en.target.classList.add('visible'); io.unobserve(en.target); } });
+        }, { threshold: 0.12 });
+        els.forEach(function(e){ io.observe(e); });
+      })();
+      // Mobile menu
+      function toggleMobileMenu(){
+        var m = document.getElementById('mobile-menu');
+        if (m) m.classList.toggle('hidden');
+      }
+      // Navbar shadow on scroll
+      window.addEventListener('scroll', function(){
+        var nav = document.getElementById('site-navbar');
+        if (nav) nav.classList.toggle('shadow-lg', window.scrollY > 10);
+      });
+    </script>
+</body>
+</html>
