@@ -17,12 +17,12 @@
             <span class="text-white font-display font-extrabold text-xl tracking-tight">picco<span class="text-brand">it</span></span>
         </a>
         <nav class="hidden lg:flex items-center space-x-8 font-medium text-slate-300 text-[15px]">
-            <a href="#services" class="link-underline hover:text-white transition">Services</a>
-            <a href="#work" class="link-underline hover:text-white transition">Our Work</a>
+            {% if services %}<a href="#services" class="link-underline hover:text-white transition">Services</a>{% endif %}
+            {% if portfolio %}<a href="#work" class="link-underline hover:text-white transition">Our Work</a>{% endif %}
             <a href="#why-us" class="link-underline hover:text-white transition">Why Us</a>
             <a href="#process" class="link-underline hover:text-white transition">Process</a>
-            <a href="#pricing" class="link-underline hover:text-white transition">Pricing</a>
-            <a href="#testimonials" class="link-underline hover:text-white transition">Clients</a>
+            {% if pricing %}<a href="#pricing" class="link-underline hover:text-white transition">Pricing</a>{% endif %}
+            {% if testimonials %}<a href="#testimonials" class="link-underline hover:text-white transition">Clients</a>{% endif %}
         </nav>
         <div class="flex items-center gap-3">
             <a href="#contact" class="hidden sm:inline-flex bg-gradient-to-r from-brand to-brand-dark text-white px-5 py-2.5 rounded-full text-sm font-bold shadow-lg shadow-brand/30 hover:shadow-brand/50 hover:-translate-y-0.5 transition">Get a Free Quote &#8599;</a>
@@ -33,12 +33,12 @@
     </div>
     <div id="mobile-menu" class="hidden lg:hidden bg-navy-800 border-t border-white/10 px-6 py-4">
         <nav class="flex flex-col gap-1 font-medium text-slate-200">
-            <a href="#services" onclick="toggleMobileMenu()" class="py-2.5 hover:text-brand transition">Services</a>
-            <a href="#work" onclick="toggleMobileMenu()" class="py-2.5 hover:text-brand transition">Our Work</a>
+            {% if services %}<a href="#services" onclick="toggleMobileMenu()" class="py-2.5 hover:text-brand transition">Services</a>{% endif %}
+            {% if portfolio %}<a href="#work" onclick="toggleMobileMenu()" class="py-2.5 hover:text-brand transition">Our Work</a>{% endif %}
             <a href="#why-us" onclick="toggleMobileMenu()" class="py-2.5 hover:text-brand transition">Why Us</a>
             <a href="#process" onclick="toggleMobileMenu()" class="py-2.5 hover:text-brand transition">Process</a>
-            <a href="#pricing" onclick="toggleMobileMenu()" class="py-2.5 hover:text-brand transition">Pricing</a>
-            <a href="#testimonials" onclick="toggleMobileMenu()" class="py-2.5 hover:text-brand transition">Clients</a>
+            {% if pricing %}<a href="#pricing" onclick="toggleMobileMenu()" class="py-2.5 hover:text-brand transition">Pricing</a>{% endif %}
+            {% if testimonials %}<a href="#testimonials" onclick="toggleMobileMenu()" class="py-2.5 hover:text-brand transition">Clients</a>{% endif %}
             <a href="#contact" onclick="toggleMobileMenu()" class="py-2.5 text-brand font-bold">Get a Free Quote &#8599;</a>
         </nav>
     </div>
@@ -53,7 +53,7 @@
             <p class="mt-5 text-lg text-slate-300 leading-relaxed max-w-xl">{{ settings.hero_subtitle }}</p>
             <div class="mt-8 flex flex-col sm:flex-row gap-4">
                 <a href="#contact" class="inline-flex justify-center items-center gap-2 bg-gradient-to-r from-brand to-brand-dark text-white px-8 py-4 rounded-full font-bold shadow-xl shadow-brand/30 hover:shadow-brand/50 hover:-translate-y-0.5 transition">Get a Free Quote &#8599;</a>
-                <a href="#work" class="inline-flex justify-center items-center gap-2 border border-white/25 text-white px-8 py-4 rounded-full font-semibold hover:bg-white/10 transition">See Our Work</a>
+                {% if portfolio %}<a href="#work" class="inline-flex justify-center items-center gap-2 border border-white/25 text-white px-8 py-4 rounded-full font-semibold hover:bg-white/10 transition">See Our Work</a>{% endif %}
             </div>
             <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-slate-400">
                 <span>&#10003; Free quote within 24 hours</span>
@@ -62,21 +62,7 @@
         </div>
         <!-- Hero visual: real team photo -->
         <div class="relative reveal visible">
-            <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=80" alt="The Piccoit team working together" class="w-full h-[320px] sm:h-[400px] lg:h-[440px] object-cover rounded-3xl shadow-2xl shadow-black/40">
-            <div class="absolute left-4 bottom-4 sm:left-6 sm:bottom-6 bg-white rounded-2xl shadow-xl px-5 py-4 max-w-[290px]">
-                <p class="text-xs font-bold tracking-widest text-brand-dark uppercase">Latest launch</p>
-                <p class="font-display font-bold text-navy mt-1">Dhaka Fashion Store</p>
-                <p class="text-sm text-slate-500 mt-0.5">Online shop &middot; sales up 180% in 3 months</p>
-            </div>
-        </div>
-    </div>
-    <!-- Stats strip -->
-    <div class="relative border-t border-white/10">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
-            <div><p class="font-display text-2xl sm:text-3xl font-extrabold text-white">120+</p><p class="text-slate-400 text-sm mt-1">Projects Delivered</p></div>
-            <div><p class="font-display text-2xl sm:text-3xl font-extrabold text-white">98%</p><p class="text-slate-400 text-sm mt-1">Client Satisfaction</p></div>
-            <div><p class="font-display text-2xl sm:text-3xl font-extrabold text-white">6+ Years</p><p class="text-slate-400 text-sm mt-1">Of Experience</p></div>
-            <div><p class="font-display text-2xl sm:text-3xl font-extrabold text-white">24/7</p><p class="text-slate-400 text-sm mt-1">Support Available</p></div>
+            <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=80" alt="Developers collaborating on a project" class="w-full h-[320px] sm:h-[400px] lg:h-[440px] object-cover rounded-3xl shadow-2xl shadow-black/40">
         </div>
     </div>
 </section>
@@ -92,6 +78,7 @@
     </div>
 </section>
 
+{% if services %}
 <!-- ============ SERVICES ============ -->
 <section id="services" class="py-20 lg:py-24 px-4 sm:px-6 lg:px-8 bg-slate-50">
     <div class="max-w-7xl mx-auto">
@@ -123,7 +110,9 @@
         </div>
     </div>
 </section>
+{% endif %}
 
+{% if portfolio %}
 <!-- ============ PORTFOLIO ============ -->
 <section id="work" class="py-20 lg:py-24 px-4 sm:px-6 lg:px-8 bg-navy relative overflow-hidden">
     <div class="absolute inset-0 hero-grid opacity-60"></div>
@@ -145,16 +134,19 @@
                 <div class="p-6">
                     <h3 class="text-xl font-display font-bold text-white group-hover:text-brand-light transition">{{ project.title }}</h3>
                     <p class="mt-2 text-slate-400 text-[15px] leading-relaxed">{{ project.description }}</p>
+                    {% if project.result %}
                     <div class="mt-5 pt-4 border-t border-white/10 flex items-center justify-between">
                         <span class="text-emerald-400 font-bold text-sm">&#8599; {{ project.result }}</span>
                         <a href="#contact" class="text-slate-300 text-sm font-semibold hover:text-brand-light transition">Start similar &#8594;</a>
                     </div>
+                    {% endif %}
                 </div>
             </article>
             {% endfor %}
         </div>
     </div>
 </section>
+{% endif %}
 
 <!-- ============ WHY US ============ -->
 <section id="why-us" class="py-20 lg:py-24 px-4 sm:px-6 lg:px-8 bg-white">
@@ -166,7 +158,7 @@
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
             {% set why = [
-                ('&#10003;', 'Expert Team', 'Experienced developers and marketers who have delivered 120+ projects for clients at home and abroad.'),
+                ('&#10003;', 'Expert Team', 'Experienced developers and marketers who build for clients at home and abroad.'),
                 ('&#9719;', 'On-Time Delivery', 'Clear timelines, regular updates, and your project delivered on the date we promise.'),
                 ('&#2547;', 'Honest Pricing', 'Transparent quotes with no hidden charges — quality work at a price that fits your budget.'),
                 ('&#128274;', 'Secure & Reliable', 'Clean code, daily backups and security best practices on every website and app we build.'),
@@ -209,6 +201,7 @@
     </div>
 </section>
 
+{% if pricing %}
 <!-- ============ PRICING ============ -->
 <section id="pricing" class="py-20 lg:py-24 px-4 sm:px-6 lg:px-8 bg-white">
     <div class="max-w-7xl mx-auto">
@@ -218,38 +211,26 @@
             <p class="mt-4 text-slate-600 text-lg">No hidden charges. Pick a plan — or tell us your budget and we'll build a package for you.</p>
         </div>
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-7 items-stretch">
-            <div class="reveal bg-white p-8 rounded-3xl border-2 border-slate-200 card-lift flex flex-col">
-                <h3 class="font-display font-bold text-navy text-xl">Starter Website</h3>
-                <p class="text-slate-500 text-sm mt-1">Perfect for small businesses getting online.</p>
-                <p class="mt-6"><span class="font-display text-4xl font-extrabold text-navy">&#2547;15,000</span><span class="text-slate-500"> / one-time</span></p>
-                <ul class="mt-7 space-y-3 text-slate-600 text-[15px] flex-1">
-                    <li>&#10003; 5-page business website</li><li>&#10003; Mobile responsive design</li><li>&#10003; Contact form &amp; WhatsApp button</li><li>&#10003; Basic on-page SEO</li><li>&#10003; 1 month free support</li>
+            {% for plan in pricing %}
+            <div class="reveal {% if plan.popular %}relative bg-navy p-8 rounded-3xl border-2 border-brand card-lift flex flex-col shadow-2xl shadow-navy/30 lg:-translate-y-3{% else %}bg-white p-8 rounded-3xl border-2 border-slate-200 card-lift flex flex-col{% endif %}">
+                {% if plan.popular %}<span class="absolute -top-4 left-1/2 -translate-x-1/2 bg-gradient-to-r from-brand to-brand-dark text-white text-xs font-extrabold px-4 py-1.5 rounded-full shadow-lg">MOST POPULAR</span>{% endif %}
+                <h3 class="font-display font-bold {% if plan.popular %}text-white{% else %}text-navy{% endif %} text-xl">{{ plan.name }}</h3>
+                {% if plan.description %}<p class="{% if plan.popular %}text-slate-400{% else %}text-slate-500{% endif %} text-sm mt-1">{{ plan.description }}</p>{% endif %}
+                <p class="mt-6"><span class="font-display text-4xl font-extrabold {% if plan.popular %}text-white{% else %}text-navy{% endif %}">{{ plan.price }}</span>{% if plan.period %}<span class="{% if plan.popular %}text-slate-400{% else %}text-slate-500{% endif %}"> / {{ plan.period }}</span>{% endif %}</p>
+                {% if plan.features %}
+                <ul class="mt-7 space-y-3 {% if plan.popular %}text-slate-300{% else %}text-slate-600{% endif %} text-[15px] flex-1">
+                    {% for f in plan.features.splitlines() %}{% if f.strip() %}<li>&#10003; {{ f.strip() }}</li>{% endif %}{% endfor %}
                 </ul>
-                <a href="#contact" class="mt-8 text-center border-2 border-navy text-navy font-bold py-3 rounded-full hover:bg-navy hover:text-white transition">Choose Starter</a>
+                {% endif %}
+                <a href="#contact" class="mt-8 text-center {% if plan.popular %}bg-gradient-to-r from-brand to-brand-dark text-white font-bold py-3 rounded-full shadow-lg shadow-brand/30 hover:-translate-y-0.5 transition{% else %}border-2 border-navy text-navy font-bold py-3 rounded-full hover:bg-navy hover:text-white transition{% endif %}">Choose {{ plan.name }}</a>
             </div>
-            <div class="reveal relative bg-navy p-8 rounded-3xl border-2 border-brand card-lift flex flex-col shadow-2xl shadow-navy/30 lg:-translate-y-3">
-                <span class="absolute -top-4 left-1/2 -translate-x-1/2 bg-gradient-to-r from-brand to-brand-dark text-white text-xs font-extrabold px-4 py-1.5 rounded-full shadow-lg">MOST POPULAR</span>
-                <h3 class="font-display font-bold text-white text-xl">Business Growth</h3>
-                <p class="text-slate-400 text-sm mt-1">Website + marketing to bring in customers.</p>
-                <p class="mt-6"><span class="font-display text-4xl font-extrabold text-white">&#2547;35,000</span><span class="text-slate-400"> / one-time</span></p>
-                <ul class="mt-7 space-y-3 text-slate-300 text-[15px] flex-1">
-                    <li>&#10003; Up to 15 pages, custom design</li><li>&#10003; Blog &amp; enquiry system</li><li>&#10003; Full on-page SEO setup</li><li>&#10003; Google Ads setup (1 campaign)</li><li>&#10003; Speed optimisation</li><li>&#10003; 3 months free support</li>
-                </ul>
-                <a href="#contact" class="mt-8 text-center bg-gradient-to-r from-brand to-brand-dark text-white font-bold py-3 rounded-full shadow-lg shadow-brand/30 hover:-translate-y-0.5 transition">Choose Business</a>
-            </div>
-            <div class="reveal bg-white p-8 rounded-3xl border-2 border-slate-200 card-lift flex flex-col">
-                <h3 class="font-display font-bold text-navy text-xl">Enterprise / Custom</h3>
-                <p class="text-slate-500 text-sm mt-1">Web apps, e-commerce &amp; software solutions.</p>
-                <p class="mt-6"><span class="font-display text-4xl font-extrabold text-navy">Custom</span><span class="text-slate-500"> / by quote</span></p>
-                <ul class="mt-7 space-y-3 text-slate-600 text-[15px] flex-1">
-                    <li>&#10003; E-commerce / web application</li><li>&#10003; Mobile app (iOS &amp; Android)</li><li>&#10003; Payment gateway integration</li><li>&#10003; Dedicated project manager</li><li>&#10003; Priority support &amp; SLA</li>
-                </ul>
-                <a href="#contact" class="mt-8 text-center border-2 border-navy text-navy font-bold py-3 rounded-full hover:bg-navy hover:text-white transition">Talk To Us</a>
-            </div>
+            {% endfor %}
         </div>
     </div>
 </section>
+{% endif %}
 
+{% if testimonials %}
 <!-- ============ TESTIMONIALS ============ -->
 <section id="testimonials" class="py-20 lg:py-24 px-4 sm:px-6 lg:px-8 bg-slate-50">
     <div class="max-w-7xl mx-auto">
@@ -258,25 +239,26 @@
             <h2 class="mt-4 text-3xl sm:text-4xl font-display font-extrabold text-navy">What Our Clients Say</h2>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-7">
-            {% set quotes = [
-                ('https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=400&q=80', 'Rahim Uddin', 'Owner, Dhaka Fashion House', 'Our old website was slow and customers could not order properly. Piccoit rebuilt the whole shop in three weeks. Now orders come in every day — even from outside Dhaka.'),
-                ('https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?auto=format&fit=crop&w=400&q=80', 'Nusrat Jahan', 'Marketing Manager, TechBazar BD', 'We tried Google Ads before and only burned money. Piccoit set up the campaign properly, and now we know exactly what each order costs us.'),
-                ('https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=400&q=80', 'Tanvir Ahmed', 'CEO, GreenLeaf Agro', 'They reply on WhatsApp the same day, even on Fridays. The site looks good, and our buyers abroad can finally see our full catalogue.')
-            ] %}
-            {% for photo, name, role, text in quotes %}
+            {% for t in testimonials %}
             <figure class="reveal bg-white p-8 rounded-3xl border border-slate-200 card-lift">
                 <div class="text-amber-400 tracking-widest">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
-                <blockquote class="mt-4 text-slate-700 leading-relaxed">&ldquo;{{ text }}&rdquo;</blockquote>
+                <blockquote class="mt-4 text-slate-700 leading-relaxed">&ldquo;{{ t.text }}&rdquo;</blockquote>
                 <figcaption class="mt-6 pt-5 border-t border-slate-100 flex items-center gap-3">
-                    <img src="{{ photo }}" alt="{{ name }}" class="w-12 h-12 rounded-full object-cover">
-                    <div><p class="font-display font-bold text-navy">{{ name }}</p><p class="text-sm text-slate-500">{{ role }}</p></div>
+                    {% if t.photo %}
+                    <img src="{{ t.photo }}" alt="{{ t.name }}" class="w-12 h-12 rounded-full object-cover">
+                    {% else %}
+                    <span class="w-12 h-12 rounded-full bg-navy text-white flex items-center justify-center font-display font-bold">{{ t.name[0] if t.name else '?' }}</span>
+                    {% endif %}
+                    <div><p class="font-display font-bold text-navy">{{ t.name }}</p>{% if t.role %}<p class="text-sm text-slate-500">{{ t.role }}</p>{% endif %}</div>
                 </figcaption>
             </figure>
             {% endfor %}
         </div>
     </div>
 </section>
+{% endif %}
 
+{% if team %}
 <!-- ============ TEAM ============ -->
 <section id="team" class="py-20 lg:py-24 px-4 sm:px-6 lg:px-8 bg-white">
     <div class="max-w-7xl mx-auto">
@@ -285,22 +267,21 @@
             <h2 class="mt-4 text-3xl sm:text-4xl font-display font-extrabold text-navy">Meet The People Behind The Work</h2>
         </div>
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-7">
-            {% set team = [
-                ('https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80', 'Arif Hossain', 'Founder & Lead Developer'),
-                ('https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=400&q=80', 'Sadia Rahman', 'UI/UX Designer'),
-                ('https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=400&q=80', 'Mehedi Hasan', 'Mobile App Developer'),
-                ('https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=400&q=80', 'Farhana Akter', 'Digital Marketer')
-            ] %}
-            {% for photo, name, role in team %}
+            {% for member in team %}
             <div class="reveal text-center group">
-                <img src="{{ photo }}" alt="{{ name }}" class="w-28 h-28 sm:w-36 sm:h-36 mx-auto rounded-full object-cover shadow-xl shadow-navy/10 group-hover:scale-105 transition-transform ring-4 ring-orange-50">
-                <h3 class="mt-5 font-display font-bold text-navy text-lg">{{ name }}</h3>
-                <p class="text-slate-500 text-sm">{{ role }}</p>
+                {% if member.photo %}
+                <img src="{{ member.photo }}" alt="{{ member.name }}" class="w-28 h-28 sm:w-36 sm:h-36 mx-auto rounded-full object-cover shadow-xl shadow-navy/10 group-hover:scale-105 transition-transform ring-4 ring-orange-50">
+                {% else %}
+                <span class="w-28 h-28 sm:w-36 sm:h-36 mx-auto rounded-full bg-navy text-white flex items-center justify-center font-display font-extrabold text-4xl shadow-xl shadow-navy/10 ring-4 ring-orange-50">{{ member.name[0] if member.name else '?' }}</span>
+                {% endif %}
+                <h3 class="mt-5 font-display font-bold text-navy text-lg">{{ member.name }}</h3>
+                {% if member.role %}<p class="text-slate-500 text-sm">{{ member.role }}</p>{% endif %}
             </div>
             {% endfor %}
         </div>
     </div>
 </section>
+{% endif %}
 
 <!-- ============ CTA BANNER ============ -->
 <section class="px-4 sm:px-6 lg:px-8 pb-20 bg-white">
@@ -329,10 +310,12 @@
                         <span class="w-12 h-12 rounded-xl bg-gradient-to-br from-brand to-brand-dark text-white flex items-center justify-center text-xl shrink-0">&#9993;</span>
                         <div><p class="text-slate-400 text-sm">Email us</p><p class="text-white font-semibold">{{ settings.contact_email }}</p></div>
                     </div>
+                    {% if settings.contact_phone %}
                     <div class="flex items-center gap-4 bg-white/5 border border-white/10 rounded-2xl p-5">
                         <span class="w-12 h-12 rounded-xl bg-gradient-to-br from-brand to-brand-dark text-white flex items-center justify-center text-xl shrink-0">&#9742;</span>
                         <div><p class="text-slate-400 text-sm">Call / WhatsApp</p><p class="text-white font-semibold">{{ settings.contact_phone }}</p></div>
                     </div>
+                    {% endif %}
                     <div class="flex items-center gap-4 bg-white/5 border border-white/10 rounded-2xl p-5">
                         <span class="w-12 h-12 rounded-xl bg-gradient-to-br from-brand to-brand-dark text-white flex items-center justify-center text-xl shrink-0">&#9719;</span>
                         <div><p class="text-slate-400 text-sm">Working hours</p><p class="text-white font-semibold">Saturday – Thursday, 9 AM – 8 PM</p></div>
@@ -386,27 +369,29 @@
             </a>
             <p class="mt-4 text-sm leading-relaxed">We build fast, beautiful websites, mobile apps and Google Ads campaigns for growing businesses in Bangladesh and beyond.</p>
         </div>
+        {% if services %}
         <div>
             <h4 class="text-white font-display font-bold mb-4">Services</h4>
             <ul class="space-y-2.5 text-sm">
                 {% for service in services %}<li><a href="#services" class="hover:text-brand-light transition">{{ service.title }}</a></li>{% endfor %}
             </ul>
         </div>
+        {% endif %}
         <div>
             <h4 class="text-white font-display font-bold mb-4">Company</h4>
             <ul class="space-y-2.5 text-sm">
-                <li><a href="#work" class="hover:text-brand-light transition">Our Work</a></li>
+                {% if portfolio %}<li><a href="#work" class="hover:text-brand-light transition">Our Work</a></li>{% endif %}
                 <li><a href="#why-us" class="hover:text-brand-light transition">Why Choose Us</a></li>
                 <li><a href="#process" class="hover:text-brand-light transition">Our Process</a></li>
-                <li><a href="#pricing" class="hover:text-brand-light transition">Pricing</a></li>
-                <li><a href="#team" class="hover:text-brand-light transition">Our Team</a></li>
+                {% if pricing %}<li><a href="#pricing" class="hover:text-brand-light transition">Pricing</a></li>{% endif %}
+                {% if team %}<li><a href="#team" class="hover:text-brand-light transition">Our Team</a></li>{% endif %}
             </ul>
         </div>
         <div>
             <h4 class="text-white font-display font-bold mb-4">Contact</h4>
             <ul class="space-y-2.5 text-sm">
                 <li>{{ settings.contact_email }}</li>
-                <li>{{ settings.contact_phone }}</li>
+                {% if settings.contact_phone %}<li>{{ settings.contact_phone }}</li>{% endif %}
                 <li>Dhaka, Bangladesh</li>
             </ul>
         </div>
@@ -416,6 +401,7 @@
         <div class="flex space-x-6">
             <a href="#" class="hover:text-white transition">Privacy Policy</a>
             <a href="#" class="hover:text-white transition">Terms of Service</a>
+            <a href="/manage-site/login" class="hover:text-brand-light transition">Client Login</a>
             <a href="/manage-site" class="hover:text-brand-light transition">Site Manager</a>
         </div>
     </div>
