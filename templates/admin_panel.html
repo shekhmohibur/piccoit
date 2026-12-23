@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Piccoit &middot; Website Manager</title>
-    <link rel="icon" type="image/png" href="/static/img/piccoit-icon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
@@ -31,7 +30,6 @@
     <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-navy/60 z-30 hidden lg:hidden"></div>
     <aside id="sidebar" class="fixed lg:sticky top-0 left-0 h-screen w-64 bg-navy flex flex-col z-40 -translate-x-full lg:translate-x-0 transition-transform duration-300 shrink-0">
         <div class="flex items-center gap-3 px-5 h-[68px] border-b border-white/10">
-            <img src="/static/img/piccoit-icon.png" alt="Piccoit" class="w-10 h-10 rounded-xl bg-white object-contain p-0.5 shadow-lg shadow-brand/30 shrink-0">
             <div class="min-w-0">
                 <p class="text-white font-display font-extrabold leading-tight truncate">{{ settings.company_name }}</p>
                 <p class="text-slate-400 text-[11px] tracking-widest uppercase">Website Manager</p>
