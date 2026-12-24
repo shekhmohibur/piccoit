@@ -3,71 +3,181 @@
 {% block title %}Log In | Piccoit{% endblock %}
 
 {% block content %}
-<section class="py-20 bg-slate-50 min-h-[calc(100vh-14rem)] flex items-center">
-    <div class="max-w-md w-full mx-auto px-6">
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-8">
-            <div class="text-center">
-                <span class="inline-flex w-10 h-10 rounded-xl bg-[#2563eb] text-white items-center justify-center font-bold">P</span>
-                <h1 class="mt-4 text-2xl font-extrabold text-slate-900">Sign in to Piccoit</h1>
-                <p class="mt-1 text-sm text-slate-600">Access your client dashboard and inquiry history.</p>
+<section class="min-h-[calc(100vh-12rem)] bg-stone-50 py-12 sm:py-16 px-4 sm:px-6 flex items-center">
+    <div class="max-w-5xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 rounded-3xl overflow-hidden border border-zinc-200 bg-white shadow-xl shadow-zinc-900/5">
+        <!-- Left Brand Panel -->
+        <div class="hidden lg:flex lg:col-span-5 flex-col justify-between bg-zinc-950 text-white p-10 relative overflow-hidden">
+            <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(16,185,129,0.16),transparent_55%)] pointer-events-none"></div>
+
+            <div class="relative">
+                <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/25">
+                    Piccoit Client Portal
+                </span>
+                <h2 class="mt-6 text-3xl font-extrabold tracking-tight leading-snug">
+                    Manage your automation projects in one workspace.
+                </h2>
+                <p class="mt-4 text-sm text-zinc-400 leading-relaxed">
+                    Sign in to review your consultation requests, keep company details current, and stay connected with our engineering team.
+                </p>
             </div>
 
-            {% if messages %}
-                <div class="mt-6 space-y-2">
-                    {% for message in messages %}
-                        <div class="px-4 py-3 rounded-lg text-sm bg-blue-50 border border-blue-200 text-blue-800">
-                            {{ message }}
-                        </div>
-                    {% endfor %}
-                </div>
-            {% endif %}
+            <ul class="relative space-y-4 text-sm text-zinc-300 mt-10">
+                <li class="flex items-start gap-3">
+                    <span class="mt-0.5 w-5 h-5 rounded-full bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                        </svg>
+                    </span>
+                    <span>Centralized history of all your submitted inquiries</span>
+                </li>
+                <li class="flex items-start gap-3">
+                    <span class="mt-0.5 w-5 h-5 rounded-full bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                        </svg>
+                    </span>
+                    <span>Pre-filled project forms synced with your profile</span>
+                </li>
+                <li class="flex items-start gap-3">
+                    <span class="mt-0.5 w-5 h-5 rounded-full bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                        </svg>
+                    </span>
+                    <span>Private, session-protected client access</span>
+                </li>
+            </ul>
 
-            {% if form.non_field_errors %}
-                <div class="mt-6 px-4 py-3 rounded-lg text-sm bg-red-50 border border-red-200 text-red-700">
-                    {% for error in form.non_field_errors %}
-                        <p>{{ error }}</p>
-                    {% endfor %}
-                </div>
-            {% endif %}
+            <div class="relative pt-8 mt-10 border-t border-zinc-800/80 text-xs text-zinc-500">
+                Need help accessing your account?
+                <a href="{% url 'landing:index' %}#contact" class="text-emerald-400 hover:text-emerald-300 font-medium ml-1">
+                    Contact Piccoit &rarr;
+                </a>
+            </div>
+        </div>
 
-            <form method="post" class="mt-6 space-y-5">
-                {% csrf_token %}
-                {% if next %}
-                    <input type="hidden" name="next" value="{{ next }}">
+        <!-- Right Form Panel -->
+        <div class="lg:col-span-7 p-8 sm:p-12 flex flex-col justify-center">
+            <div class="max-w-md w-full mx-auto">
+                <div>
+                    <div class="inline-flex items-center gap-2 lg:hidden mb-5">
+                        <span class="w-8 h-8 rounded-lg bg-zinc-950 text-emerald-400 flex items-center justify-center text-sm font-black">P</span>
+                        <span class="text-lg font-extrabold text-zinc-950">Picco<span class="text-emerald-600">it</span></span>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-zinc-950">Welcome back</h1>
+                    <p class="mt-1.5 text-sm text-zinc-600">Enter your credentials to access your client dashboard.</p>
+                </div>
+
+                {% if messages %}
+                    <div class="mt-6 space-y-2">
+                        {% for message in messages %}
+                            <div class="px-4 py-3 rounded-xl text-sm bg-emerald-50 border border-emerald-200 text-emerald-800">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    </div>
                 {% endif %}
 
-                <div>
-                    <label for="{{ form.username.id_for_label }}" class="block text-sm font-medium text-slate-700 mb-1.5">
-                        Username
-                    </label>
-                    {{ form.username }}
-                    {% if form.username.errors %}
-                        <p class="mt-1 text-xs text-red-600">{{ form.username.errors|striptags }}</p>
+                {% if form.non_field_errors %}
+                    <div class="mt-6 px-4 py-3 rounded-xl text-sm bg-red-50 border border-red-200 text-red-700 flex items-start gap-2.5">
+                        <svg class="w-5 h-5 text-red-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <div>
+                            {% for error in form.non_field_errors %}
+                                <p>{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endif %}
+
+                <form method="post" class="mt-7 space-y-5">
+                    {% csrf_token %}
+                    {% if next %}
+                        <input type="hidden" name="next" value="{{ next }}">
                     {% endif %}
-                </div>
 
-                <div>
-                    <label for="{{ form.password.id_for_label }}" class="block text-sm font-medium text-slate-700 mb-1.5">
-                        Password
-                    </label>
-                    {{ form.password }}
-                    {% if form.password.errors %}
-                        <p class="mt-1 text-xs text-red-600">{{ form.password.errors|striptags }}</p>
-                    {% endif %}
-                </div>
+                    <div>
+                        <label for="{{ form.username.id_for_label }}" class="block text-sm font-medium text-zinc-700 mb-1.5">
+                            Username
+                        </label>
+                        {{ form.username }}
+                        {% if form.username.errors %}
+                            <p class="mt-1 text-xs text-red-600">{{ form.username.errors|striptags }}</p>
+                        {% endif %}
+                    </div>
 
-                <button type="submit" class="w-full py-3 rounded-lg bg-[#2563eb] text-white font-semibold hover:bg-blue-700 transition cursor-pointer">
-                    Log In
-                </button>
-            </form>
+                    <div>
+                        <label for="{{ form.password.id_for_label }}" class="block text-sm font-medium text-zinc-700 mb-1.5">
+                            Password
+                        </label>
+                        <div class="relative">
+                            {{ form.password }}
+                            <button type="button"
+                                    data-toggle-password="{{ form.password.id_for_label }}"
+                                    aria-label="Show password"
+                                    aria-pressed="false"
+                                    class="absolute inset-y-0 right-0 px-3.5 flex items-center text-zinc-400 hover:text-zinc-700 transition cursor-pointer">
+                                <!-- Eye (Show) -->
+                                <svg data-eye-open class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                </svg>
+                                <!-- Eye Off (Hide) -->
+                                <svg data-eye-closed class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                                </svg>
+                            </button>
+                        </div>
+                        {% if form.password.errors %}
+                            <p class="mt-1 text-xs text-red-600">{{ form.password.errors|striptags }}</p>
+                        {% endif %}
+                    </div>
 
-            <p class="mt-6 text-center text-sm text-slate-600">
-                Don't have an account?
-                <a href="{% url 'accounts:signup' %}" class="font-semibold text-[#2563eb] hover:text-blue-700">
-                    Create one
-                </a>
-            </p>
+                    <div class="flex items-center justify-between text-sm">
+                        <label for="{{ form.remember_me.id_for_label }}" class="inline-flex items-center gap-2 text-zinc-600 cursor-pointer select-none">
+                            {{ form.remember_me }}
+                            <span>Keep me signed in</span>
+                        </label>
+                    </div>
+
+                    <button type="submit"
+                            class="w-full py-3 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 transition shadow-sm cursor-pointer">
+                        Sign In
+                    </button>
+                </form>
+
+                <p class="mt-7 text-center text-sm text-zinc-600">
+                    New to Piccoit?
+                    <a href="{% url 'accounts:signup' %}" class="font-semibold text-emerald-600 hover:text-emerald-700 transition">
+                        Create a client account
+                    </a>
+                </p>
+            </div>
         </div>
     </div>
 </section>
+
+<script>
+    (function () {
+        document.querySelectorAll('[data-toggle-password]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                const input = document.getElementById(btn.getAttribute('data-toggle-password'));
+                if (!input) return;
+
+                const isPassword = input.type === 'password';
+                input.type = isPassword ? 'text' : 'password';
+                btn.setAttribute('aria-pressed', String(isPassword));
+                btn.setAttribute('aria-label', isPassword ? 'Hide password' : 'Show password');
+
+                const eyeOpen = btn.querySelector('[data-eye-open]');
+                const eyeClosed = btn.querySelector('[data-eye-closed]');
+                if (eyeOpen && eyeClosed) {
+                    eyeOpen.classList.toggle('hidden', isPassword);
+                    eyeClosed.classList.toggle('hidden', !isPassword);
+                }
+            });
+        });
+    })();
+</script>
 {% endblock %}

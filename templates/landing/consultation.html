@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{% block title %}Book Consultation | Piccoit{% endblock %}
+
+{% block content %}
+<!-- Header Banner -->
+<section class="bg-zinc-950 text-white py-16 sm:py-20 border-b border-zinc-800">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/25">
+            Free Technical Consultation
+        </span>
+        <h1 class="mt-4 text-3xl sm:text-5xl font-extrabold tracking-tight max-w-3xl">
+            Book a consultation with Piccoit's engineering team
+        </h1>
+        <p class="mt-4 text-base sm:text-lg text-zinc-300 max-w-2xl leading-relaxed">
+            Tell us about your manual workflows, software goals, or IT infrastructure challenges. We review every inquiry directly and follow up within 1 business day.
+        </p>
+    </div>
+</section>
+
+<!-- Main Split Layout -->
+<section class="py-14 sm:py-20 max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+        <!-- Left Info Column -->
+        <div class="lg:col-span-5 space-y-6">
+            <div class="rounded-2xl border border-zinc-200 bg-white p-7 shadow-xs">
+                <h2 class="text-lg font-bold text-zinc-950">What happens next</h2>
+                <ol class="mt-5 space-y-5 text-sm">
+                    <li class="flex items-start gap-3.5">
+                        <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200/80 flex items-center justify-center text-xs font-bold shrink-0">01</span>
+                        <div>
+                            <p class="font-semibold text-zinc-950">Requirement Review</p>
+                            <p class="mt-0.5 text-zinc-600">An engineer reviews your submitted workflow or IT challenge before we meet.</p>
+                        </div>
+                    </li>
+                    <li class="flex items-start gap-3.5">
+                        <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200/80 flex items-center justify-center text-xs font-bold shrink-0">02</span>
+                        <div>
+                            <p class="font-semibold text-zinc-950">Discovery Session</p>
+                            <p class="mt-0.5 text-zinc-600">We walk through your current systems, bottlenecks, and integration goals.</p>
+                        </div>
+                    </li>
+                    <li class="flex items-start gap-3.5">
+                        <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200/80 flex items-center justify-center text-xs font-bold shrink-0">03</span>
+                        <div>
+                            <p class="font-semibold text-zinc-950">Actionable Scope</p>
+                            <p class="mt-0.5 text-zinc-600">You receive a clear technical roadmap, timeline, and implementation plan.</p>
+                        </div>
+                    </li>
+                </ol>
+            </div>
+
+            {% if active_services %}
+                <div class="rounded-2xl border border-zinc-200 bg-white p-7 shadow-xs">
+                    <h3 class="text-sm font-bold uppercase tracking-wider text-zinc-500">Available Services</h3>
+                    <div class="mt-4 flex flex-wrap gap-2">
+                        {% for svc in active_services %}
+                            <a href="{{ svc.get_absolute_url }}"
+                               class="px-3 py-1.5 rounded-lg text-xs font-medium bg-stone-100 text-zinc-800 border border-zinc-200 hover:border-emerald-500 hover:text-emerald-700 transition">
+                                {{ svc.name }}
+                            </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+
+            {% if user.is_authenticated %}
+                <div class="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-6">
+                    <p class="text-sm font-semibold text-emerald-950">Signed in as {{ user.get_full_name|default:user.username }}</p>
+                    <p class="mt-1 text-xs text-emerald-800 leading-relaxed">
+                        This consultation request will automatically link to your client dashboard so you can view it anytime.
+                    </p>
+                    <a href="{% url 'accounts:dashboard' %}" class="inline-block mt-3 text-xs font-semibold text-emerald-700 hover:text-emerald-900">
+                        View your dashboard &rarr;
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Right Consultation Form -->
+        <div class="lg:col-span-7">
+            <div class="rounded-3xl border border-zinc-200 bg-white p-7 sm:p-10 shadow-sm">
+                <h2 class="text-2xl font-extrabold text-zinc-950">Consultation Request</h2>
+                <p class="mt-1.5 text-sm text-zinc-600">
+                    Fields marked with * are required.
+                </p>
+
+                {% if messages %}
+                    <div class="mt-6 space-y-2">
+                        {% for message in messages %}
+                            <div class="px-4 py-3 rounded-xl text-sm font-medium {% if 'error' in message.tags %}bg-red-50 border border-red-200 text-red-700{% else %}bg-emerald-50 border border-emerald-200 text-emerald-800{% endif %}">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <form method="post" class="mt-7 grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    {% csrf_token %}
+
+                    <div>
+                        <label for="full_name" class="block text-sm font-medium text-zinc-700 mb-1.5">Full Name *</label>
+                        <input id="full_name" name="full_name" type="text" required
+                               value="{{ form_data.full_name }}"
+                               placeholder="Enter your full name"
+                               class="w-full px-4 py-3 rounded-xl border border-zinc-300 bg-white text-zinc-900 placeholder-zinc-400 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/25 focus:border-emerald-600 transition">
+                    </div>
+
+                    <div>
+                        <label for="email" class="block text-sm font-medium text-zinc-700 mb-1.5">Work Email *</label>
+                        <input id="email" name="email" type="email" required
+                               value="{{ form_data.email }}"
+                               placeholder="you@company.com"
+                               class="w-full px-4 py-3 rounded-xl border border-zinc-300 bg-white text-zinc-900 placeholder-zinc-400 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/25 focus:border-emerald-600 transition">
+                    </div>
+
+                    <div>
+                        <label for="company" class="block text-sm font-medium text-zinc-700 mb-1.5">Company Name</label>
+                        <input id="company" name="company" type="text"
+                               value="{{ form_data.company }}"
+                               placeholder="Your company (optional)"
+                               class="w-full px-4 py-3 rounded-xl border border-zinc-300 bg-white text-zinc-900 placeholder-zinc-400 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/25 focus:border-emerald-600 transition">
+                    </div>
+
+                    <div>
+                        <label for="service" class="block text-sm font-medium text-zinc-700 mb-1.5">Service Area *</label>
+                        <select id="service" name="service"
+                                class="w-full px-4 py-3 rounded-xl border border-zinc-300 bg-white text-zinc-900 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/25 focus:border-emerald-600 transition">
+                            {% for value, label in service_choices %}
+                                <option value="{{ value }}" {% if form_data.service == value %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="sm:col-span-2">
+                        <label for="message" class="block text-sm font-medium text-zinc-700 mb-1.5">Project &amp; Workflow Details *</label>
+                        <textarea id="message" name="message" rows="5" required
+                                  placeholder="Describe what you want to automate, existing tools you use, and your preferred timeline..."
+                                  class="w-full px-4 py-3 rounded-xl border border-zinc-300 bg-white text-zinc-900 placeholder-zinc-400 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/25 focus:border-emerald-600 transition">{{ form_data.message }}</textarea>
+                    </div>
+
+                    <div class="sm:col-span-2 pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <p class="text-xs text-zinc-500">
+                            Direct response from Piccoit engineering within 1 business day.
+                        </p>
+                        <button type="submit"
+                                class="px-8 py-3.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 transition shadow-sm cursor-pointer shrink-0">
+                            Confirm Consultation Request
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
