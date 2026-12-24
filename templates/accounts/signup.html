@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}Sign Up | Piccoit{% endblock %}
+
+{% block content %}
+<section class="py-20 bg-slate-50 min-h-[calc(100vh-14rem)] flex items-center">
+    <div class="max-w-lg w-full mx-auto px-6">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-8">
+            <div class="text-center">
+                <span class="inline-flex w-10 h-10 rounded-xl bg-[#2563eb] text-white items-center justify-center font-bold">P</span>
+                <h1 class="mt-4 text-2xl font-extrabold text-slate-900">Create your client account</h1>
+                <p class="mt-1 text-sm text-slate-600">Track your Piccoit project inquiries in one place.</p>
+            </div>
+
+            {% if form.non_field_errors %}
+                <div class="mt-6 px-4 py-3 rounded-lg text-sm bg-red-50 border border-red-200 text-red-700">
+                    {% for error in form.non_field_errors %}
+                        <p>{{ error }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <form method="post" class="mt-6 space-y-4">
+                {% csrf_token %}
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="{{ form.first_name.id_for_label }}" class="block text-sm font-medium text-slate-700 mb-1.5">
+                            First Name
+                        </label>
+                        {{ form.first_name }}
+                        {% if form.first_name.errors %}
+                            <p class="mt-1 text-xs text-red-600">{{ form.first_name.errors|striptags }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <label for="{{ form.last_name.id_for_label }}" class="block text-sm font-medium text-slate-700 mb-1.5">
+                            Last Name
+                        </label>
+                        {{ form.last_name }}
+                        {% if form.last_name.errors %}
+                            <p class="mt-1 text-xs text-red-600">{{ form.last_name.errors|striptags }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div>
+                    <label for="{{ form.username.id_for_label }}" class="block text-sm font-medium text-slate-700 mb-1.5">
+                        Username
+                    </label>
+                    {{ form.username }}
+                    {% if form.username.errors %}
+                        <p class="mt-1 text-xs text-red-600">{{ form.username.errors|striptags }}</p>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <label for="{{ form.email.id_for_label }}" class="block text-sm font-medium text-slate-700 mb-1.5">
+                        Work Email
+                    </label>
+                    {{ form.email }}
+                    {% if form.email.errors %}
+                        <p class="mt-1 text-xs text-red-600">{{ form.email.errors|striptags }}</p>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <label for="{{ form.password1.id_for_label }}" class="block text-sm font-medium text-slate-700 mb-1.5">
+                        Password
+                    </label>
+                    {{ form.password1 }}
+                    {% if form.password1.errors %}
+                        <p class="mt-1 text-xs text-red-600">{{ form.password1.errors|striptags }}</p>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <label for="{{ form.password2.id_for_label }}" class="block text-sm font-medium text-slate-700 mb-1.5">
+                        Confirm Password
+                    </label>
+                    {{ form.password2 }}
+                    {% if form.password2.errors %}
+                        <p class="mt-1 text-xs text-red-600">{{ form.password2.errors|striptags }}</p>
+                    {% endif %}
+                </div>
+
+                <button type="submit" class="w-full py-3 mt-2 rounded-lg bg-[#2563eb] text-white font-semibold hover:bg-blue-700 transition cursor-pointer">
+                    Create Account
+                </button>
+            </form>
+
+            <p class="mt-6 text-center text-sm text-slate-600">
+                Already have an account?
+                <a href="{% url 'accounts:login' %}" class="font-semibold text-[#2563eb] hover:text-blue-700">
+                    Log in
+                </a>
+            </p>
+        </div>
+    </div>
+</section>
+{% endblock %}

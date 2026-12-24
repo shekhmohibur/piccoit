@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Services | Piccoit{% endblock %}
+
+{% block content %}
+<section class="bg-slate-950 text-white py-20">
+    <div class="max-w-6xl mx-auto px-6">
+        <p class="text-xs font-semibold uppercase tracking-wider text-blue-400">Piccoit Services</p>
+        <h1 class="mt-3 text-4xl sm:text-5xl font-extrabold tracking-tight">
+            Business Automation &amp; IT Solutions
+        </h1>
+        <p class="mt-4 text-lg text-slate-300 max-w-2xl">
+            Explore our engineering capabilities designed to streamline operations, connect business systems, and strengthen your IT foundation.
+        </p>
+    </div>
+</section>
+
+<section class="py-20 max-w-6xl mx-auto px-6">
+    {% if services %}
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {% for service in services %}
+                <article class="flex flex-col justify-between p-7 rounded-2xl border border-slate-200 bg-white hover:border-[#2563eb] hover:shadow-md transition">
+                    <div>
+                        <div class="w-11 h-11 rounded-xl bg-blue-50 text-[#2563eb] flex items-center justify-center font-bold text-sm">
+                            {% if service.icon %}
+                                {{ service.icon }}
+                            {% else %}
+                                {{ forloop.counter|stringformat:"02d" }}
+                            {% endif %}
+                        </div>
+                        <h2 class="mt-5 text-xl font-bold text-slate-900">
+                            <a href="{{ service.get_absolute_url }}" class="hover:text-[#2563eb] transition">
+                                {{ service.name }}
+                            </a>
+                        </h2>
+                        <p class="mt-3 text-sm text-slate-600 leading-relaxed">
+                            {{ service.short_description }}
+                        </p>
+                    </div>
+
+                    <div class="mt-6 pt-5 border-t border-slate-100">
+                        <a href="{{ service.get_absolute_url }}" class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#2563eb] hover:text-blue-700 transition">
+                            View Service Details
+                            <span aria-hidden="true">&rarr;</span>
+                        </a>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-8 py-16 text-center max-w-2xl mx-auto">
+            <h2 class="text-xl font-bold text-slate-900">Services catalog is currently empty</h2>
+            <p class="mt-2 text-sm text-slate-600">
+                Active services added in the admin panel will appear here automatically. Need help with a specific automation or IT project?
+            </p>
+            <a href="{% url 'landing:index' %}#contact" class="inline-block mt-6 px-6 py-3 rounded-lg bg-[#2563eb] text-white text-sm font-semibold hover:bg-blue-700 transition">
+                Request a Consultation
+            </a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

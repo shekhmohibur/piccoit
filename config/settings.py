@@ -39,6 +39,8 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'apps.accounts',
     'apps.landing',
+    'apps.services',
+    'apps.portfolio',
 ]
 
 MIDDLEWARE = [
@@ -76,10 +78,10 @@ WSGI_APPLICATION = 'config.wsgi.application'
 
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'piccotit',
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': 'piccotit',
         'USER': 'postgres',
-        'PASSWORD': '66442',
+        'PASSWORD': '4004',
         'HOST': 'localhost',
         'PORT': '5432',
     }
@@ -121,6 +123,11 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = 'static/'
+
+
+# Auth
+LOGIN_URL = 'accounts:login'
+LOGIN_REDIRECT_URL = 'accounts:dashboard'
 
 
 # Email
