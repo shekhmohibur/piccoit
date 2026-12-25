@@ -48,6 +48,10 @@
                    class="px-4 py-1.5 rounded-full transition {% if request.resolver_match.app_name == 'portfolio' %}bg-white text-zinc-950 shadow-xs{% else %}text-zinc-600 hover:text-zinc-950{% endif %}">
                     Portfolio
                 </a>
+                <a href="{% url 'landing:about' %}"
+                   class="px-4 py-1.5 rounded-full transition {% if request.resolver_match.app_name == 'portfolio' %}bg-white text-zinc-950 shadow-xs{% else %}text-zinc-600 hover:text-zinc-950{% endif %}">
+                    About
+                </a>
                 <a href="{% url 'landing:consultation' %}"
                    class="px-4 py-1.5 rounded-full transition {% if request.resolver_match.url_name == 'consultation' %}bg-white text-zinc-950 shadow-xs{% else %}text-zinc-600 hover:text-zinc-950{% endif %}">
                     Consultation
