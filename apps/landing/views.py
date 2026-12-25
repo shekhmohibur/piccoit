@@ -3,7 +3,6 @@ from django.shortcuts import redirect, render
 from django.http import HttpResponse
 from apps.portfolio.models import Project
 from apps.services.models import Service
-from .models import Inquiry
 from .models import Inquiry, SiteSettings
 from django.conf import settings
 from django.core.mail import send_mail
@@ -50,14 +49,14 @@ def _handle_inquiry_post(request):
     if errors:
         return False, form_data, errors
 
-    Inquiry.objects.create(
-        user=request.user if request.user.is_authenticated else None,
-        full_name=full_name,
-        email=email,
-        company=company,
-        service=service,
-        message=message,
-    )
+    inquiry = Inquiry.objects.create(
+            user=request.user if request.user.is_authenticated else None,
+            full_name=full_name,
+            email=email,
+            company=company,
+            service=service,
+            message=message,
+        )
 
     site_settings_obj = SiteSettings.load()
     site_name = site_settings_obj.site_name or 'Piccoit'
