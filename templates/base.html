@@ -215,6 +215,10 @@
                    class="block px-3.5 py-2.5 rounded-xl transition {% if request.resolver_match.app_name == 'portfolio' %}bg-zinc-100 text-zinc-950 font-semibold{% else %}text-zinc-700 hover:bg-zinc-100{% endif %}">
                     Portfolio
                 </a>
+                <a href="{% url 'landing:about' %}"
+                   class="px-4 py-1.5 rounded-full transition {% if request.resolver_match.app_name == 'portfolio' %}bg-white text-zinc-950 shadow-xs{% else %}text-zinc-600 hover:text-zinc-950{% endif %}">
+                    About
+                </a>
                 <a href="{% url 'landing:consultation' %}"
                    class="block px-3.5 py-2.5 rounded-xl transition {% if request.resolver_match.url_name == 'consultation' %}bg-emerald-50 text-emerald-700 font-semibold{% else %}text-emerald-700 font-semibold hover:bg-emerald-50{% endif %}">
                     Book Consultation
