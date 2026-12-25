@@ -25,8 +25,12 @@ SECRET_KEY = 'django-insecure-6yojz#5xq!8)g1^y6(e0!2a#&3g^30i0pg-*a6_wvusc%62lmk
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = False
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['piccoit.com', 'www.piccoit.com', '65.20.81.30']
 
+CSRF_TRUSTED_ORIGINS = [
+    'https://piccoit.com',
+    'https://www.piccoit.com',
+]
 
 # Application definition
 
@@ -145,15 +149,14 @@ LOGIN_REDIRECT_URL = 'accounts:dashboard'
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-MAILERS = {
-    EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-    EMAIL_HOST = 'smtp.gmail.com'
-    EMAIL_PORT = 587
-    EMAIL_USE_TLS = True
-    EMAIL_HOST_USER = 'shekhmohibur@gmail.com'          # Your SMTP email
-    EMAIL_HOST_PASSWORD = 'jjed jfop gdkf pxlq' # Gmail App Password (not normal password)
-    DEFAULT_FROM_EMAIL = 'Piccoit <piccoitt@gmail.com>'
-}
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = 'smtp.gmail.com'
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
+EMAIL_HOST_USER = 'shekhmohibur@gmail.com'          # Your SMTP email
+EMAIL_HOST_PASSWORD = 'jjed jfop gdkf pxlq' # Gmail App Password (not normal password)
+DEFAULT_FROM_EMAIL = 'Piccoit <piccoitt@gmail.com>'
+
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
