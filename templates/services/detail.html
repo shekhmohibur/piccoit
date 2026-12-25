@@ -37,12 +37,19 @@
 
         <div class="mt-10 pt-8 border-t border-zinc-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-                <h3 class="text-base font-bold text-zinc-950">Interested in {{ service.name }}?</h3>
-                <p class="text-sm text-zinc-600 mt-1">Share your technical requirements and our engineering team will follow up.</p>
+                <h3 class="text-base font-bold text-zinc-950">Ready to get started with {{ service.name }}?</h3>
+                <p class="text-sm text-zinc-600 mt-1">Place a direct order in your client portal or book a consultation first.</p>
             </div>
-            <a href="{% url 'landing:consultation' %}" class="px-6 py-3 rounded-xl bg-emerald-600 text-white text-sm font-semibold text-center hover:bg-emerald-700 transition shrink-0">
-                Book Consultation
-            </a>
+            <div class="flex flex-wrap items-center gap-3 shrink-0">
+                <a href="{% url 'landing:consultation' %}"
+                   class="px-5 py-3 rounded-xl border border-zinc-300 text-zinc-800 text-sm font-semibold hover:bg-zinc-50 transition">
+                    Book Consultation
+                </a>
+                <a href="{% url 'accounts:dashboard' %}?tab=orders&service={{ service.slug }}"
+                   class="px-6 py-3 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 transition shadow-xs">
+                    Order This Service
+                </a>
+            </div>
         </div>
     </div>
 

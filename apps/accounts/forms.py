@@ -1,10 +1,10 @@
 from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import AuthenticationForm, PasswordChangeForm, UserCreationForm
-
+from apps.landing.models import SiteSettings
 from apps.portfolio.models import Project
 from apps.services.models import Service
-from .models import ClientRecord, UserProfile
+from .models import ClientRecord, ServiceOrder, UserProfile
 
 User = get_user_model()
 
@@ -220,4 +220,99 @@ class ClientRecordForm(forms.ModelForm):
             'start_date': forms.DateInput(attrs={'class': INPUT_CLASSES, 'type': 'date'}),
             'next_due_date': forms.DateInput(attrs={'class': INPUT_CLASSES, 'type': 'date'}),
             'notes': forms.Textarea(attrs={'class': INPUT_CLASSES, 'rows': 2, 'placeholder': 'Extra billing or project notes (optional)'}),
+        }
+
+
+class ServiceOrderForm(forms.ModelForm):
+    class Meta:
+        model = ServiceOrder
+        fields = (
+            'service',
+            'deliverable_type',
+            'project_title',
+            'billing_preference',
+            'budget',
+            'timeline',
+            'client_name',
+            'email',
+            'phone',
+            'address',
+            'requirements',
+        )
+        widgets = {
+            'service': forms.Select(attrs={'class': INPUT_CLASSES}),
+            'deliverable_type': forms.Select(attrs={'class': INPUT_CLASSES}),
+            'project_title': forms.TextInput(attrs={'class': INPUT_CLASSES, 'placeholder': 'e.g., Company Website, Inventory App, Invoice Automation'}),
+            'billing_preference': forms.Select(attrs={'class': INPUT_CLASSES}),
+            'budget': forms.TextInput(attrs={'class': INPUT_CLASSES, 'placeholder': 'Estimated budget (optional)'}),
+            'timeline': forms.TextInput(attrs={'class': INPUT_CLASSES, 'placeholder': 'e.g., 4 Weeks, 3 Months, Ongoing'}),
+            'client_name': forms.TextInput(attrs={'class': INPUT_CLASSES, 'placeholder': 'Your name or company name'}),
+            'email': forms.EmailInput(attrs={'class': INPUT_CLASSES, 'placeholder': 'Work email'}),
+            'phone': forms.TextInput(attrs={'class': INPUT_CLASSES, 'placeholder': 'Phone number'}),
+            'address': forms.Textarea(attrs={'class': INPUT_CLASSES, 'rows': 2, 'placeholder': 'Business or billing address'}),
+            'requirements': forms.Textarea(attrs={'class': INPUT_CLASSES, 'rows': 4, 'placeholder': 'Describe the features, integrations, or workflow you want built...'}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['service'].queryset = Service.objects.filter(is_active=True)
+        self.fields['service'].required = False
+        self.fields['service'].empty_label = 'Custom / General Request'
+
+class SiteSettingsForm(forms.ModelForm):
+    class Meta:
+        model = SiteSettings
+        fields = (
+            'site_name',
+            'tagline',
+            'logo',
+            'favicon',
+            'hero_badge',
+            'hero_title',
+            'hero_subtitle',
+            'cta_title',
+            'cta_subtitle',
+            'contact_email',
+            'contact_phone',
+            'office_address',
+            'business_hours',
+            'linkedin_url',
+            'github_url',
+            'facebook_url',
+            'twitter_url',
+            'meta_description',
+            'footer_copyright',
+            'accepting_orders',
+            'accepting_consultations',
+            'show_portfolio_section',
+            'adsense_enabled',
+            'adsense_client_id',
+            'ads_txt_content',
+        )
+        widgets = {
+            'site_name': forms.TextInput(attrs={'class': INPUT_CLASSES}),
+            'tagline': forms.TextInput(attrs={'class': INPUT_CLASSES}),
+            'logo': forms.FileInput(attrs={'accept': 'image/*', 'class': 'text-xs text-zinc-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-zinc-950 file:text-white hover:file:bg-zinc-800 cursor-pointer'}),
+            'favicon': forms.FileInput(attrs={'accept': 'image/*', 'class': 'text-xs text-zinc-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-zinc-950 file:text-white hover:file:bg-zinc-800 cursor-pointer'}),
+            'hero_badge': forms.TextInput(attrs={'class': INPUT_CLASSES}),
+            'hero_title': forms.TextInput(attrs={'class': INPUT_CLASSES}),
+            'hero_subtitle': forms.Textarea(attrs={'class': INPUT_CLASSES, 'rows': 3}),
+            'cta_title': forms.TextInput(attrs={'class': INPUT_CLASSES}),
+            'cta_subtitle': forms.Textarea(attrs={'class': INPUT_CLASSES, 'rows': 2}),
+            'contact_email': forms.EmailInput(attrs={'class': INPUT_CLASSES, 'placeholder': 'hello@piccoit.com'}),
+            'contact_phone': forms.TextInput(attrs={'class': INPUT_CLASSES, 'placeholder': '+880 1XXX-XXXXXX'}),
+            'office_address': forms.Textarea(attrs={'class': INPUT_CLASSES, 'rows': 2, 'placeholder': 'Office address'}),
+            'business_hours': forms.TextInput(attrs={'class': INPUT_CLASSES, 'placeholder': 'Sun–Thu, 9:00 AM – 6:00 PM'}),
+            'linkedin_url': forms.URLInput(attrs={'class': INPUT_CLASSES, 'placeholder': 'https://linkedin.com/company/...'}),
+            'github_url': forms.URLInput(attrs={'class': INPUT_CLASSES, 'placeholder': 'https://github.com/...'}),
+            'facebook_url': forms.URLInput(attrs={'class': INPUT_CLASSES, 'placeholder': 'https://facebook.com/...'}),
+            'twitter_url': forms.URLInput(attrs={'class': INPUT_CLASSES, 'placeholder': 'https://x.com/...'}),
+            'meta_description': forms.Textarea(attrs={'class': INPUT_CLASSES, 'rows': 2}),
+            'footer_copyright': forms.TextInput(attrs={'class': INPUT_CLASSES, 'placeholder': 'Leave blank for default'}),
+            'accepting_orders': forms.CheckboxInput(attrs={'class': CHECKBOX_CLASSES}),
+            'accepting_consultations': forms.CheckboxInput(attrs={'class': CHECKBOX_CLASSES}),
+            'show_portfolio_section': forms.CheckboxInput(attrs={'class': CHECKBOX_CLASSES}),
+            'adsense_enabled': forms.CheckboxInput(attrs={'class': CHECKBOX_CLASSES}),
+            'adsense_client_id': forms.TextInput(attrs={'class': INPUT_CLASSES, 'placeholder': 'ca-pub-XXXXXXXXXXXXXXXX'}),
+            'ads_txt_content': forms.Textarea(attrs={'class': INPUT_CLASSES, 'rows': 2, 'placeholder': 'google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0'}),
         }

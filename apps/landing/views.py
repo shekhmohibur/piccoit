@@ -1,10 +1,10 @@
 from django.contrib import messages
 from django.shortcuts import redirect, render
-from django.urls import reverse
-
+from django.http import HttpResponse
 from apps.portfolio.models import Project
 from apps.services.models import Service
 from .models import Inquiry
+from .models import Inquiry, SiteSettings
 
 
 def _get_user_defaults(user):
@@ -61,32 +61,12 @@ def _handle_inquiry_post(request):
 
 
 def index(request):
-    defaults = _get_user_defaults(request.user)
-    form_data = {
-        **defaults,
-        'service': Inquiry.ServiceType.AUTOMATION,
-        'message': '',
-    }
-
-    if request.method == 'POST':
-        ok, form_data, errors = _handle_inquiry_post(request)
-        if ok:
-            messages.success(
-                request,
-                'Your consultation request has been received. Our team will respond within 1 business day.',
-            )
-            return redirect(f"{reverse('landing:index')}#contact")
-        for err in errors:
-            messages.error(request, err)
-
-    active_services = Service.objects.filter(is_active=True)
+    active_services = Service.objects.filter(is_active=True)[:8]
     featured_projects = Project.objects.filter(is_featured=True)[:3]
 
     context = {
         'services': active_services,
         'featured_projects': featured_projects,
-        'service_choices': Inquiry.ServiceType.choices,
-        'form_data': form_data,
     }
     return render(request, 'landing/index.html', context)
 
@@ -119,3 +99,39 @@ def consultation(request):
         'form_data': form_data,
     }
     return render(request, 'landing/consultation.html', context)
+
+def ads_txt(request):
+    settings_obj = SiteSettings.load()
+    if settings_obj.ads_txt_content.strip():
+        content = settings_obj.ads_txt_content.strip()
+    elif settings_obj.adsense_client_id.strip():
+        pub_id = settings_obj.adsense_client_id.strip().replace('ca-', '')
+        content = f"google.com, {pub_id}, DIRECT, f08c47fec0942fa0"
+    else:
+        content = ""
+    return HttpResponse(content, content_type="text/plain; charset=utf-8")
+
+
+def robots_txt(request):
+    lines = [
+        "User-agent: Mediapartners-Google",
+        "Allow: /",
+        "",
+        "User-agent: *",
+        "Allow: /",
+        "Disallow: /admin/",
+        "Disallow: /accounts/",
+    ]
+    return HttpResponse("\n".join(lines), content_type="text/plain; charset=utf-8")
+
+
+def about(request):
+    return render(request, 'landing/about.html')
+
+
+def privacy_policy(request):
+    return render(request, 'landing/privacy_policy.html')
+
+
+def terms(request):
+    return render(request, 'landing/terms.html')

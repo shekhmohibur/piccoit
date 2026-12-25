@@ -87,7 +87,7 @@ class ServiceOrder(models.Model):
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
-        related_name='service_orders',
+        related_name='orders',
     )
     service = models.ForeignKey(
         'services.Service',
@@ -96,6 +96,10 @@ class ServiceOrder(models.Model):
         blank=True,
         related_name='orders',
     )
+    client_name = models.CharField(max_length=150)
+    phone = models.CharField(max_length=30, blank=True)
+    email = models.EmailField()
+    address = models.TextField(blank=True)
     deliverable_type = models.CharField(
         max_length=30,
         choices=ClientRecord.DeliverableType.choices,
@@ -107,18 +111,15 @@ class ServiceOrder(models.Model):
         choices=ClientRecord.BillingType.choices,
         default=ClientRecord.BillingType.ONE_TIME,
     )
-    budget = models.CharField(max_length=100, blank=True)
-    target_timeline = models.CharField(max_length=100, blank=True)
-    company = models.CharField(max_length=150, blank=True)
-    phone = models.CharField(max_length=30, blank=True)
-    address = models.TextField(blank=True)
+    budget = models.CharField(max_length=80, blank=True)
+    timeline = models.CharField(max_length=100, blank=True)
     requirements = models.TextField()
     status = models.CharField(
         max_length=20,
         choices=OrderStatus.choices,
         default=OrderStatus.PENDING,
     )
-    converted_client = models.OneToOneField(
+    client_record = models.OneToOneField(
         ClientRecord,
         on_delete=models.SET_NULL,
         null=True,
@@ -132,7 +133,7 @@ class ServiceOrder(models.Model):
         ordering = ['-created_at']
 
     def __str__(self):
-        return f"Order #{self.pk} - {self.project_title} ({self.user.username})"
+        return f"Order #{self.pk} - {self.client_name} ({self.project_title})"
 
 
 @receiver(post_save, sender=settings.AUTH_USER_MODEL)

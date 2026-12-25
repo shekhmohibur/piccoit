@@ -30,13 +30,13 @@ class ClientRecordAdmin(admin.ModelAdmin):
 class ServiceOrderAdmin(admin.ModelAdmin):
     list_display = (
         'id',
-        'project_title',
-        'user',
+        'client_name',
         'deliverable_type',
+        'project_title',
         'billing_preference',
         'status',
         'created_at',
     )
-    list_filter = ('status', 'deliverable_type', 'billing_preference', 'created_at')
-    search_fields = ('project_title', 'user__username', 'user__email', 'company', 'requirements')
-    raw_id_fields = ('user', 'service', 'converted_client')
+    list_filter = ('status', 'deliverable_type', 'billing_preference')
+    search_fields = ('client_name', 'email', 'project_title', 'requirements')
+    raw_id_fields = ('user', 'client_record')

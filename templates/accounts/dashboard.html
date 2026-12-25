@@ -1,11 +1,11 @@
 {% extends "accounts/dashboard_base.html" %}
 
 {% block title %}
-    {% if active_tab == 'profile' %}Profile & Avatar{% elif active_tab == 'security' %}Security{% elif active_tab == 'services' %}Services{% elif active_tab == 'projects' %}Projects{% elif active_tab == 'users' %}Users{% else %}Overview{% endif %} | Piccoit
+    {% if active_tab == 'orders' %}{% if is_admin_user %}Orders{% else %}Order Service{% endif %}{% elif active_tab == 'profile' %}Profile & Avatar{% elif active_tab == 'security' %}Security{% elif active_tab == 'services' %}Services{% elif active_tab == 'projects' %}Projects{% elif active_tab == 'users' %}Users{% else %}Overview{% endif %} | Piccoit
 {% endblock %}
 
 {% block page_title %}
-    {% if active_tab == 'profile' %}Profile &amp; Avatar{% elif active_tab == 'security' %}Security &amp; Password{% elif active_tab == 'services' %}Services{% elif active_tab == 'projects' %}Projects{% elif active_tab == 'users' %}User Management{% else %}Overview{% endif %}
+    {% if active_tab == 'orders' %}{% if is_admin_user %}Client Orders{% else %}Order a Service / App / Website{% endif %}{% elif active_tab == 'profile' %}Profile &amp; Avatar{% elif active_tab == 'security' %}Security &amp; Password{% elif active_tab == 'services' %}Services{% elif active_tab == 'projects' %}Projects{% elif active_tab == 'users' %}User Management{% else %}Overview{% endif %}
 {% endblock %}
 
 {% block topbar_actions %}
@@ -18,9 +18,9 @@
             <span>Add Client</span>
         </button>
     {% elif not is_admin_user %}
-        <a href="{% url 'landing:consultation' %}"
+        <a href="{% url 'accounts:dashboard' %}?tab=orders"
            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition shadow-2xs">
-            <span>Book Consultation</span>
+            <span>+ Order Service</span>
         </a>
     {% endif %}
 {% endblock %}
@@ -30,18 +30,14 @@
 <!-- ==================== TAB 1: OVERVIEW ==================== -->
 {% if active_tab == 'overview' %}
     {% if is_admin_user %}
-        <!-- Clean Page Header -->
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
             <div>
                 <h2 class="text-2xl font-bold tracking-tight text-zinc-950">Clients &amp; Billing Overview</h2>
                 <p class="mt-1 text-sm text-zinc-500">Manage active clients, delivered software/services, recurring monthly revenue, and one-time bills.</p>
             </div>
             <div class="flex items-center gap-2.5">
-                <a href="{% url 'accounts:dashboard' %}?tab=services" class="px-3.5 py-2 rounded-lg border border-zinc-200 bg-white text-xs font-semibold text-zinc-700 hover:bg-zinc-50 transition">
-                    + Service
-                </a>
-                <a href="{% url 'accounts:dashboard' %}?tab=projects" class="px-3.5 py-2 rounded-lg border border-zinc-200 bg-white text-xs font-semibold text-zinc-700 hover:bg-zinc-50 transition">
-                    + Project
+                <a href="{% url 'accounts:dashboard' %}?tab=orders" class="px-3.5 py-2 rounded-lg border border-zinc-200 bg-white text-xs font-semibold text-zinc-700 hover:bg-zinc-50 transition">
+                    Orders ({{ orders_count }})
                 </a>
                 <button type="button" data-open-client-drawer="new"
                         class="px-4 py-2 rounded-lg bg-zinc-950 text-white text-xs font-semibold hover:bg-zinc-800 transition cursor-pointer shadow-2xs">
@@ -96,23 +92,21 @@
 
             <div class="p-5 rounded-xl border border-zinc-200/90 bg-white shadow-2xs">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-medium text-zinc-500">Client Inquiries</span>
+                    <span class="text-xs font-medium text-zinc-500">Pending Orders</span>
                     <span class="w-8 h-8 rounded-lg bg-zinc-100 text-zinc-600 flex items-center justify-center">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
                         </svg>
                     </span>
                 </div>
-                <p class="mt-3 text-2xl font-bold text-zinc-950 tabular-nums">{{ inquiry_count }}</p>
-                <a href="#inquiries-panel" class="mt-1 inline-block text-xs font-medium text-emerald-600 hover:text-emerald-700">Review leads &rarr;</a>
+                <p class="mt-3 text-2xl font-bold text-zinc-950 tabular-nums">{{ pending_orders_count }}</p>
+                <a href="{% url 'accounts:dashboard' %}?tab=orders" class="mt-1 inline-block text-xs font-medium text-emerald-600 hover:text-emerald-700">Review orders &rarr;</a>
             </div>
         </div>
 
         <!-- Clients & Billing Table Card -->
         <div class="rounded-xl border border-zinc-200/90 bg-white shadow-2xs overflow-hidden">
-            <!-- Filter & Search Toolbar -->
             <div class="px-5 py-4 border-b border-zinc-200/80 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                <!-- Status Filter Pills -->
                 <div class="flex flex-wrap items-center gap-1.5">
                     <a href="{% url 'accounts:dashboard' %}{% if client_search %}?client_q={{ client_search|urlencode }}{% endif %}"
                        class="px-3 py-1.5 rounded-lg text-xs font-semibold transition {% if not status_filter %}bg-zinc-950 text-white{% else %}text-zinc-600 hover:bg-zinc-100{% endif %}">
@@ -126,7 +120,6 @@
                     {% endfor %}
                 </div>
 
-                <!-- Search -->
                 <form method="get" action="{% url 'accounts:dashboard' %}" class="flex items-center gap-2">
                     {% if status_filter %}<input type="hidden" name="status" value="{{ status_filter }}">{% endif %}
                     <div class="relative flex-1 sm:w-64">
@@ -161,7 +154,6 @@
                         <tbody class="divide-y divide-zinc-100 text-sm">
                             {% for client in client_records %}
                                 <tr class="hover:bg-zinc-50/70 transition align-top">
-                                    <!-- Client & Address -->
                                     <td class="px-5 py-4">
                                         <div class="flex items-start gap-3">
                                             <span class="w-8 h-8 rounded-lg bg-zinc-100 border border-zinc-200/80 text-zinc-700 flex items-center justify-center text-xs font-bold uppercase shrink-0 mt-0.5">
@@ -181,7 +173,6 @@
                                         </div>
                                     </td>
 
-                                    <!-- Service / App / Web -->
                                     <td class="px-4 py-4">
                                         <p class="font-medium text-zinc-900">{{ client.service_name }}</p>
                                         <span class="mt-1 inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-zinc-100 text-zinc-600">
@@ -192,7 +183,6 @@
                                         {% endif %}
                                     </td>
 
-                                    <!-- Billing -->
                                     <td class="px-4 py-4 whitespace-nowrap tabular-nums">
                                         <div class="space-y-0.5">
                                             {% if client.monthly_amount > 0 %}
@@ -212,7 +202,6 @@
                                         <p class="mt-1 text-[11px] text-zinc-400">{{ client.get_billing_type_display }}</p>
                                     </td>
 
-                                    <!-- Duration & Dates -->
                                     <td class="px-4 py-4 whitespace-nowrap text-xs">
                                         <p class="font-medium text-zinc-800">{{ client.duration|default:"—" }}</p>
                                         {% if client.next_due_date %}
@@ -224,7 +213,6 @@
                                         {% endif %}
                                     </td>
 
-                                    <!-- Inline Status Switcher -->
                                     <td class="px-4 py-4 whitespace-nowrap">
                                         <form method="post" action="{% url 'accounts:dashboard' %}">
                                             {% csrf_token %}
@@ -239,7 +227,6 @@
                                         </form>
                                     </td>
 
-                                    <!-- Edit / Delete -->
                                     <td class="px-5 py-4 text-right whitespace-nowrap">
                                         <div class="inline-flex items-center gap-1.5">
                                             <button type="button"
@@ -279,14 +266,9 @@
                 </div>
             {% else %}
                 <div class="px-6 py-16 text-center">
-                    <div class="w-11 h-11 rounded-xl bg-zinc-100 text-zinc-400 flex items-center justify-center mx-auto">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                        </svg>
-                    </div>
-                    <h4 class="mt-3 text-sm font-semibold text-zinc-950">No client records found</h4>
+                    <h4 class="text-sm font-semibold text-zinc-950">No client records found</h4>
                     <p class="mt-1 text-xs text-zinc-500 max-w-sm mx-auto">
-                        Add your first client to track their address, service/app/website, monthly or one-time billing, and payment status.
+                        Add a client manually or convert an incoming client order from the Orders tab.
                     </p>
                     <button type="button" data-open-client-drawer="new"
                             class="mt-5 px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition cursor-pointer">
@@ -318,13 +300,11 @@
                 <input type="hidden" name="action" value="save_client">
                 <input type="hidden" name="client_id" id="drawer-client-id" value="">
 
-                <!-- Section 1: Client Details -->
                 <div class="space-y-4">
                     <p class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">1. Client Details</p>
                     <div>
                         <label for="{{ client_form.client_name.id_for_label }}" class="block text-xs font-medium text-zinc-700 mb-1">Client / Company Name *</label>
                         {{ client_form.client_name }}
-                        {% if client_form.client_name.errors %}<p class="mt-1 text-xs text-red-600">{{ client_form.client_name.errors|striptags }}</p>{% endif %}
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
@@ -342,7 +322,6 @@
                     </div>
                 </div>
 
-                <!-- Section 2: Service / App / Web -->
                 <div class="pt-5 border-t border-zinc-100 space-y-4">
                     <p class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">2. Service / App / Website</p>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -358,11 +337,9 @@
                     <div>
                         <label for="{{ client_form.service_name.id_for_label }}" class="block text-xs font-medium text-zinc-700 mb-1">Service / App / Website Name *</label>
                         {{ client_form.service_name }}
-                        {% if client_form.service_name.errors %}<p class="mt-1 text-xs text-red-600">{{ client_form.service_name.errors|striptags }}</p>{% endif %}
                     </div>
                 </div>
 
-                <!-- Section 3: Billing & Schedule -->
                 <div class="pt-5 border-t border-zinc-100 space-y-4">
                     <p class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">3. Billing &amp; Payment</p>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -410,60 +387,153 @@
             </div>
         </div>
     {% else %}
-        <!-- Client Overview Header & Metrics -->
-        <div class="mb-6">
-            <h2 class="text-2xl font-bold tracking-tight text-zinc-950">Welcome back, {{ user.get_short_name|default:user.username }}</h2>
-            <p class="mt-1 text-sm text-zinc-500">Track your Piccoit consultation requests and account information.</p>
+        <!-- Client Overview -->
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+            <div>
+                <h2 class="text-2xl font-bold tracking-tight text-zinc-950">Welcome back, {{ user.get_short_name|default:user.username }}</h2>
+                <p class="mt-1 text-sm text-zinc-500">Order a website, app, or automation service and track your requests.</p>
+            </div>
+            <a href="{% url 'accounts:dashboard' %}?tab=orders"
+               class="px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition shadow-2xs self-start sm:self-auto">
+                + Place New Order
+            </a>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
             <div class="p-5 rounded-xl border border-zinc-200/90 bg-white shadow-2xs">
-                <p class="text-xs font-medium text-zinc-500">Your Inquiries</p>
-                <p class="mt-2 text-2xl font-bold text-zinc-950 tabular-nums">{{ inquiry_count }}</p>
+                <p class="text-xs font-medium text-zinc-500">Your Orders</p>
+                <p class="mt-2 text-2xl font-bold text-zinc-950 tabular-nums">{{ orders_count }}</p>
+                <a href="{% url 'accounts:dashboard' %}?tab=orders" class="mt-1 inline-block text-xs font-medium text-emerald-600 hover:text-emerald-700">View orders &rarr;</a>
             </div>
             <div class="p-5 rounded-xl border border-zinc-200/90 bg-white shadow-2xs">
-                <p class="text-xs font-medium text-zinc-500">Latest Activity</p>
-                {% with latest=inquiries.first %}
-                    <p class="mt-2 text-base font-bold text-zinc-950">{% if latest %}{{ latest.created_at|date:"M d, Y" }}{% else %}No activity yet{% endif %}</p>
-                {% endwith %}
+                <p class="text-xs font-medium text-zinc-500">Your Inquiries</p>
+                <p class="mt-2 text-2xl font-bold text-zinc-950 tabular-nums">{{ inquiry_count }}</p>
+                <p class="mt-1 text-xs text-zinc-500">Consultation requests</p>
             </div>
             <div class="p-5 rounded-xl border border-zinc-200/90 bg-white shadow-2xs">
                 <p class="text-xs font-medium text-zinc-500">Account Email</p>
                 <p class="mt-2 text-sm font-semibold text-zinc-950 truncate">{{ user.email|default:"Not set" }}</p>
+                <a href="{% url 'accounts:dashboard' %}?tab=profile" class="mt-1 inline-block text-xs font-medium text-emerald-600 hover:text-emerald-700">Update profile &rarr;</a>
             </div>
         </div>
     {% endif %}
 
-    <!-- Incoming Inquiries Panel -->
+<!-- Incoming Inquiries Panel -->
     <div id="inquiries-panel" class="mt-6 rounded-xl border border-zinc-200/90 bg-white shadow-2xs overflow-hidden">
-        <div class="px-5 py-4 border-b border-zinc-200/80 flex items-center justify-between">
-            <div>
-                <h3 class="text-sm font-bold text-zinc-950">{% if is_admin_user %}Incoming Client Inquiries{% else %}Your Project Inquiries{% endif %}</h3>
-                <p class="text-xs text-zinc-500">{% if is_admin_user %}Consultation requests submitted from the public website.{% else %}Requests linked to your account.{% endif %}</p>
+        <!-- Header -->
+        <div class="px-5 py-4 border-b border-zinc-200/80 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 border border-emerald-200/60 flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+                    </svg>
+                </span>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h3 class="text-sm font-bold text-zinc-950">
+                            {% if is_admin_user %}Incoming Client Inquiries{% else %}Your Consultation Inquiries{% endif %}
+                        </h3>
+                        <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-zinc-100 text-zinc-700 tabular-nums">
+                            {{ inquiry_count }}
+                        </span>
+                    </div>
+                    <p class="text-xs text-zinc-500">
+                        {% if is_admin_user %}Consultation requests submitted from the public website.{% else %}Consultation requests linked to your account.{% endif %}
+                    </p>
+                </div>
             </div>
-            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-zinc-100 text-zinc-700">{{ inquiry_count }}</span>
+
+            {% if not is_admin_user %}
+                <a href="{% url 'landing:consultation' %}"
+                   class="px-3 py-1.5 rounded-lg border border-zinc-200 bg-white text-xs font-semibold text-zinc-700 hover:bg-zinc-50 transition shrink-0">
+                    + New Inquiry
+                </a>
+            {% endif %}
         </div>
 
         {% if inquiries %}
             <div class="divide-y divide-zinc-100">
                 {% for inquiry in inquiries %}
-                    <div class="px-5 py-4 hover:bg-zinc-50/70 transition">
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                            <div class="flex flex-wrap items-center gap-2">
-                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80">
-                                    {{ inquiry.get_service_display }}
+                    <div class="p-5 hover:bg-zinc-50/60 transition">
+                        <!-- Top Row: Identity + Service Badge + Timestamp -->
+                        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                            <div class="flex items-start gap-3 min-w-0">
+                                <span class="w-9 h-9 rounded-full bg-zinc-900 text-emerald-400 flex items-center justify-center text-xs font-bold uppercase shrink-0 mt-0.5">
+                                    {{ inquiry.full_name|slice:":1" }}
                                 </span>
-                                {% if is_admin_user %}
-                                    <span class="text-sm font-semibold text-zinc-950">{{ inquiry.full_name }}</span>
-                                    <span class="text-xs text-zinc-500">{{ inquiry.email }}</span>
-                                {% endif %}
-                                {% if inquiry.company %}
-                                    <span class="text-xs px-2 py-0.5 rounded bg-zinc-100 text-zinc-600">{{ inquiry.company }}</span>
-                                {% endif %}
+                                <div class="min-w-0">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span class="text-sm font-semibold text-zinc-950">{{ inquiry.full_name }}</span>
+                                        {% if inquiry.company %}
+                                            <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-zinc-100 text-zinc-600 border border-zinc-200/70">
+                                                {{ inquiry.company }}
+                                            </span>
+                                        {% endif %}
+                                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80">
+                                            {{ inquiry.get_service_display }}
+                                        </span>
+                                    </div>
+                                    <p class="mt-0.5 text-xs text-zinc-500 truncate">{{ inquiry.email }}</p>
+                                </div>
                             </div>
-                            <time class="text-xs text-zinc-400" datetime="{{ inquiry.created_at|date:'c' }}">{{ inquiry.created_at|date:"M d, Y · H:i" }}</time>
+
+                            <time class="text-xs text-zinc-400 whitespace-nowrap sm:text-right shrink-0" datetime="{{ inquiry.created_at|date:'c' }}">
+                                {{ inquiry.created_at|date:"M d, Y · H:i" }}
+                            </time>
                         </div>
-                        <p class="mt-2 text-sm text-zinc-600 leading-relaxed whitespace-pre-line">{{ inquiry.message }}</p>
+
+                        <!-- Message Box -->
+                        <div class="mt-3 sm:ml-12 rounded-lg bg-zinc-50 border border-zinc-200/70 px-4 py-3">
+                            <p class="text-sm text-zinc-700 leading-relaxed whitespace-pre-line">{{ inquiry.message }}</p>
+                        </div>
+
+                        <!-- Action Bar (Admin vs Client) -->
+                        <div class="mt-3 sm:ml-12 flex flex-wrap items-center justify-end gap-2">
+                            {% if is_admin_user %}
+                                <a href="mailto:{{ inquiry.email }}?subject=Re: Piccoit Consultation - {{ inquiry.get_service_display|urlencode }}"
+                                   class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-200 bg-white text-xs font-semibold text-zinc-700 hover:bg-zinc-100 transition">
+                                    <svg class="w-3.5 h-3.5 text-zinc-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                                    </svg>
+                                    <span>Reply</span>
+                                </a>
+
+                                <form method="post" action="{% url 'accounts:dashboard' %}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="convert_inquiry_to_client">
+                                    <input type="hidden" name="inquiry_id" value="{{ inquiry.pk }}">
+                                    <button type="submit"
+                                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-950 text-white text-xs font-semibold hover:bg-zinc-800 transition cursor-pointer">
+                                        <span>+ Add to Billing</span>
+                                    </button>
+                                </form>
+
+                                <form method="post" action="{% url 'accounts:dashboard' %}" onsubmit="return confirm('Delete inquiry from {{ inquiry.full_name|escapejs }}?');">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="delete_inquiry">
+                                    <input type="hidden" name="inquiry_id" value="{{ inquiry.pk }}">
+                                    <button type="submit"
+                                            class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-red-600 hover:bg-red-50 transition cursor-pointer">
+                                        Delete
+                                    </button>
+                                </form>
+                            {% else %}
+                                <a href="{% url 'accounts:dashboard' %}?tab=orders"
+                                   class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition">
+                                    <span>Proceed to Order &rarr;</span>
+                                </a>
+
+                                <form method="post" action="{% url 'accounts:dashboard' %}" onsubmit="return confirm('Remove this inquiry?');">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="delete_own_inquiry">
+                                    <input type="hidden" name="inquiry_id" value="{{ inquiry.pk }}">
+                                    <button type="submit"
+                                            class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-red-600 hover:bg-red-50 transition cursor-pointer">
+                                        Delete
+                                    </button>
+                                </form>
+                            {% endif %}
+                        </div>
                     </div>
                 {% endfor %}
             </div>
@@ -475,7 +545,236 @@
         {% endif %}
     </div>
 
-<!-- ==================== TAB 2: SERVICES ==================== -->
+<!-- ==================== TAB 2: ORDERS (CLIENT & ADMIN FLOW) ==================== -->
+{% elif active_tab == 'orders' %}
+    {% if is_admin_user %}
+        <div class="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+                <h2 class="text-2xl font-bold tracking-tight text-zinc-950">Client Service Orders</h2>
+                <p class="mt-1 text-sm text-zinc-500">Review incoming website, app, and automation orders—and convert approved orders to Clients &amp; Billing in one click.</p>
+            </div>
+            <span class="px-3 py-1.5 rounded-lg bg-white border border-zinc-200 text-xs font-semibold text-zinc-700 self-start sm:self-auto">
+                {{ orders_count }} Total &middot; {{ pending_orders_count }} Pending
+            </span>
+        </div>
+
+        <div class="rounded-xl border border-zinc-200/90 bg-white shadow-2xs overflow-hidden">
+            {% if orders %}
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-zinc-200/80 bg-zinc-50/70 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+                                <th class="px-5 py-3">Order &amp; Client</th>
+                                <th class="px-4 py-3">Project / Service</th>
+                                <th class="px-4 py-3">Billing &amp; Timeline</th>
+                                <th class="px-4 py-3">Status</th>
+                                <th class="px-5 py-3 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-zinc-100 text-sm">
+                            {% for order in orders %}
+                                <tr class="hover:bg-zinc-50/70 transition align-top">
+                                    <td class="px-5 py-4">
+                                        <div class="flex items-center gap-2">
+                                            <span class="text-xs font-bold text-zinc-400">#{{ order.pk }}</span>
+                                            <span class="font-semibold text-zinc-950">{{ order.client_name }}</span>
+                                        </div>
+                                        <p class="mt-0.5 text-xs text-zinc-500">{{ order.email }}{% if order.phone %} &middot; {{ order.phone }}{% endif %}</p>
+                                        {% if order.address %}
+                                            <p class="mt-0.5 text-xs text-zinc-400 max-w-xs">{{ order.address }}</p>
+                                        {% endif %}
+                                        <p class="mt-1 text-[11px] text-zinc-400">{{ order.created_at|date:"M d, Y · H:i" }}</p>
+                                    </td>
+
+                                    <td class="px-4 py-4">
+                                        <p class="font-semibold text-zinc-950">{{ order.project_title }}</p>
+                                        <div class="mt-1 flex flex-wrap items-center gap-1.5">
+                                            <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-zinc-100 text-zinc-700">{{ order.get_deliverable_type_display }}</span>
+                                            {% if order.service %}
+                                                <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-emerald-50 text-emerald-700">{{ order.service.name }}</span>
+                                            {% endif %}
+                                        </div>
+                                        <p class="mt-2 text-xs text-zinc-600 max-w-md whitespace-pre-line">{{ order.requirements }}</p>
+                                    </td>
+
+                                    <td class="px-4 py-4 whitespace-nowrap text-xs">
+                                        <p class="font-semibold text-zinc-900">{{ order.get_billing_preference_display }}</p>
+                                        {% if order.budget %}<p class="mt-1 text-zinc-600">Budget: {{ order.budget }}</p>{% endif %}
+                                        {% if order.timeline %}<p class="mt-0.5 text-zinc-500">Timeline: {{ order.timeline }}</p>{% endif %}
+                                    </td>
+
+                                    <td class="px-4 py-4 whitespace-nowrap">
+                                        <form method="post" action="{% url 'accounts:dashboard' %}?tab=orders">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="action" value="update_order_status">
+                                            <input type="hidden" name="order_id" value="{{ order.pk }}">
+                                            <select name="status" onchange="this.form.submit()"
+                                                    class="px-2.5 py-1 rounded-full text-xs font-semibold border cursor-pointer focus:outline-none {% if order.status == 'completed' or order.status == 'approved' %}bg-emerald-50 text-emerald-700 border-emerald-200{% elif order.status == 'in_progress' %}bg-amber-50 text-amber-700 border-amber-200{% elif order.status == 'cancelled' %}bg-red-50 text-red-700 border-red-200{% else %}bg-zinc-100 text-zinc-700 border-zinc-200{% endif %}">
+                                                {% for val, label in order_status_choices %}
+                                                    <option value="{{ val }}" {% if order.status == val %}selected{% endif %}>{{ label }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </form>
+                                    </td>
+
+                                    <td class="px-5 py-4 text-right whitespace-nowrap">
+                                        <div class="inline-flex items-center gap-1.5">
+                                            {% if order.client_record %}
+                                                <a href="{% url 'accounts:dashboard' %}"
+                                                   class="px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold">
+                                                    In Billing &rarr;
+                                                </a>
+                                            {% else %}
+                                                <form method="post" action="{% url 'accounts:dashboard' %}?tab=orders">
+                                                    {% csrf_token %}
+                                                    <input type="hidden" name="action" value="convert_order_to_client">
+                                                    <input type="hidden" name="order_id" value="{{ order.pk }}">
+                                                    <button type="submit" class="px-3 py-1.5 rounded-lg bg-zinc-950 text-white text-xs font-semibold hover:bg-zinc-800 transition cursor-pointer">
+                                                        Convert to Billing
+                                                    </button>
+                                                </form>
+                                            {% endif %}
+                                            <form method="post" action="{% url 'accounts:dashboard' %}?tab=orders" onsubmit="return confirm('Delete Order #{{ order.pk }}?');">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="action" value="delete_order">
+                                                <input type="hidden" name="order_id" value="{{ order.pk }}">
+                                                <button type="submit" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-red-600 hover:bg-red-50 transition cursor-pointer">
+                                                    Delete
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="px-6 py-16 text-center">
+                    <p class="text-sm font-semibold text-zinc-950">No client orders yet</p>
+                    <p class="mt-1 text-xs text-zinc-500">When clients place orders for websites, apps, or automation services, they will appear here.</p>
+                </div>
+            {% endif %}
+        </div>
+
+    {% else %}
+        <!-- Client Order Placement + Live Order History -->
+        <div class="mb-6">
+            <h2 class="text-2xl font-bold tracking-tight text-zinc-950">Order a Service, App, or Website</h2>
+            <p class="mt-1 text-sm text-zinc-500">Submit your project requirements directly to Piccoit's engineering team and track progress here.</p>
+        </div>
+
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+            <!-- Place Order Form -->
+            <div class="xl:col-span-6 rounded-xl border border-zinc-200/90 bg-white shadow-2xs overflow-hidden">
+                <div class="px-6 py-4 border-b border-zinc-100">
+                    <h3 class="text-sm font-bold text-zinc-950">New Project Order</h3>
+                </div>
+                <form method="post" action="{% url 'accounts:dashboard' %}?tab=orders" class="p-6 space-y-4">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="place_order">
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="{{ order_form.deliverable_type.id_for_label }}" class="block text-xs font-medium text-zinc-700 mb-1">What do you need? *</label>
+                            {{ order_form.deliverable_type }}
+                        </div>
+                        <div>
+                            <label for="{{ order_form.service.id_for_label }}" class="block text-xs font-medium text-zinc-700 mb-1">Catalog Service (Optional)</label>
+                            {{ order_form.service }}
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="{{ order_form.project_title.id_for_label }}" class="block text-xs font-medium text-zinc-700 mb-1">Project / Service Title *</label>
+                        {{ order_form.project_title }}
+                        {% if order_form.project_title.errors %}<p class="mt-1 text-xs text-red-600">{{ order_form.project_title.errors|striptags }}</p>{% endif %}
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label for="{{ order_form.billing_preference.id_for_label }}" class="block text-xs font-medium text-zinc-700 mb-1">Billing Preference *</label>
+                            {{ order_form.billing_preference }}
+                        </div>
+                        <div>
+                            <label for="{{ order_form.budget.id_for_label }}" class="block text-xs font-medium text-zinc-700 mb-1">Budget</label>
+                            {{ order_form.budget }}
+                        </div>
+                        <div>
+                            <label for="{{ order_form.timeline.id_for_label }}" class="block text-xs font-medium text-zinc-700 mb-1">Target Timeline</label>
+                            {{ order_form.timeline }}
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-zinc-100">
+                        <div>
+                            <label for="{{ order_form.client_name.id_for_label }}" class="block text-xs font-medium text-zinc-700 mb-1">Name / Company *</label>
+                            {{ order_form.client_name }}
+                        </div>
+                        <div>
+                            <label for="{{ order_form.email.id_for_label }}" class="block text-xs font-medium text-zinc-700 mb-1">Email *</label>
+                            {{ order_form.email }}
+                        </div>
+                        <div>
+                            <label for="{{ order_form.phone.id_for_label }}" class="block text-xs font-medium text-zinc-700 mb-1">Phone</label>
+                            {{ order_form.phone }}
+                        </div>
+                        <div>
+                            <label for="{{ order_form.address.id_for_label }}" class="block text-xs font-medium text-zinc-700 mb-1">Business Address</label>
+                            {{ order_form.address }}
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="{{ order_form.requirements.id_for_label }}" class="block text-xs font-medium text-zinc-700 mb-1">Project Requirements *</label>
+                        {{ order_form.requirements }}
+                        {% if order_form.requirements.errors %}<p class="mt-1 text-xs text-red-600">{{ order_form.requirements.errors|striptags }}</p>{% endif %}
+                    </div>
+
+                    <button type="submit" class="w-full py-2.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition cursor-pointer shadow-2xs">
+                        Submit Order Request
+                    </button>
+                </form>
+            </div>
+
+            <!-- Client's Orders List -->
+            <div class="xl:col-span-6 rounded-xl border border-zinc-200/90 bg-white shadow-2xs overflow-hidden">
+                <div class="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
+                    <h3 class="text-sm font-bold text-zinc-950">My Orders ({{ orders_count }})</h3>
+                </div>
+
+                {% if orders %}
+                    <div class="divide-y divide-zinc-100">
+                        {% for order in orders %}
+                            <div class="p-5 hover:bg-zinc-50/70 transition">
+                                <div class="flex items-start justify-between gap-3">
+                                    <div>
+                                        <p class="text-xs font-semibold text-zinc-400">Order #{{ order.pk }} &middot; {{ order.created_at|date:"M d, Y" }}</p>
+                                        <h4 class="mt-0.5 text-sm font-bold text-zinc-950">{{ order.project_title }}</h4>
+                                        <p class="mt-1 text-xs text-zinc-500">
+                                            {{ order.get_deliverable_type_display }} &middot; {{ order.get_billing_preference_display }}
+                                            {% if order.timeline %} &middot; {{ order.timeline }}{% endif %}
+                                        </p>
+                                    </div>
+                                    <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0 {% if order.status == 'completed' or order.status == 'approved' %}bg-emerald-50 text-emerald-700 border border-emerald-200{% elif order.status == 'in_progress' %}bg-amber-50 text-amber-700 border border-amber-200{% elif order.status == 'cancelled' %}bg-red-50 text-red-700 border border-red-200{% else %}bg-zinc-100 text-zinc-700 border border-zinc-200{% endif %}">
+                                        {{ order.get_status_display }}
+                                    </span>
+                                </div>
+                                <p class="mt-2.5 text-xs text-zinc-600 leading-relaxed whitespace-pre-line">{{ order.requirements }}</p>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="px-6 py-16 text-center">
+                        <p class="text-sm font-semibold text-zinc-900">No orders placed yet</p>
+                        <p class="mt-1 text-xs text-zinc-500">Use the form on the left to request your website, mobile app, or automation system.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    {% endif %}
+
+<!-- ==================== TAB 3: SERVICES ==================== -->
 {% elif active_tab == 'services' and is_admin_user %}
     <div class="mb-6">
         <h2 class="text-2xl font-bold tracking-tight text-zinc-950">Services</h2>
@@ -565,7 +864,7 @@
         </div>
     </div>
 
-<!-- ==================== TAB 3: PROJECTS ==================== -->
+<!-- ==================== TAB 4: PROJECTS ==================== -->
 {% elif active_tab == 'projects' and is_admin_user %}
     <div class="mb-6">
         <h2 class="text-2xl font-bold tracking-tight text-zinc-950">Portfolio Projects</h2>
@@ -660,7 +959,7 @@
         </div>
     </div>
 
-<!-- ==================== TAB 4: USERS ==================== -->
+<!-- ==================== TAB 5: USERS ==================== -->
 {% elif active_tab == 'users' and is_admin_user %}
     <div class="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
@@ -764,7 +1063,7 @@
         </div>
     </div>
 
-<!-- ==================== TAB 5: PROFILE & AVATAR ==================== -->
+<!-- ==================== TAB 6: PROFILE & AVATAR ==================== -->
 {% elif active_tab == 'profile' %}
     <div class="mb-6">
         <h2 class="text-2xl font-bold tracking-tight text-zinc-950">Profile &amp; Avatar</h2>
@@ -840,7 +1139,7 @@
         </form>
     </div>
 
-<!-- ==================== TAB 6: SECURITY ==================== -->
+<!-- ==================== TAB 7: SECURITY ==================== -->
 {% elif active_tab == 'security' %}
     <div class="mb-6">
         <h2 class="text-2xl font-bold tracking-tight text-zinc-950">Security &amp; Password</h2>
@@ -891,11 +1190,209 @@
             </div>
         </form>
     </div>
+
+<!-- ==================== TAB 8: WEBSITE SETTINGS ==================== -->
+{% elif active_tab == 'settings' and is_admin_user %}
+    <div class="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+            <h2 class="text-2xl font-bold tracking-tight text-zinc-950">Website Settings</h2>
+            <p class="mt-1 text-sm text-zinc-500">Control branding, homepage copy, contact details, social links, and site features.</p>
+        </div>
+        <a href="{% url 'landing:index' %}" target="_blank"
+           class="px-3.5 py-2 rounded-lg border border-zinc-200 bg-white text-xs font-semibold text-zinc-700 hover:bg-zinc-50 transition self-start sm:self-auto">
+            Preview Live Site &rarr;
+        </a>
+    </div>
+
+    <form method="post" action="{% url 'accounts:dashboard' %}?tab=settings" enctype="multipart/form-data" class="space-y-6 max-w-5xl">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="save_site_settings">
+
+        <!-- 1. Brand & Identity -->
+        <div class="rounded-xl border border-zinc-200/90 bg-white shadow-2xs overflow-hidden">
+            <div class="px-6 py-4 border-b border-zinc-100">
+                <h3 class="text-sm font-bold text-zinc-950">1. Brand &amp; Identity</h3>
+            </div>
+            <div class="p-6 space-y-5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-700 mb-1">Website Name</label>
+                        {{ site_settings_form.site_name }}
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-700 mb-1">Tagline</label>
+                        {{ site_settings_form.tagline }}
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                    <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200/80 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-zinc-800">Site Logo</span>
+                            {% if site_settings.logo %}
+                                <button type="submit" form="remove-logo-form" class="text-[11px] font-semibold text-red-600 hover:underline cursor-pointer">Remove</button>
+                            {% endif %}
+                        </div>
+                        {% if site_settings.logo %}
+                            <img src="{{ site_settings.logo.url }}" alt="Site logo" class="h-9 object-contain">
+                        {% endif %}
+                        {{ site_settings_form.logo }}
+                    </div>
+
+                    <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200/80 space-y-3">
+                        <span class="block text-xs font-semibold text-zinc-800">Favicon (Browser Tab Icon)</span>
+                        {% if site_settings.favicon %}
+                            <img src="{{ site_settings.favicon.url }}" alt="Favicon" class="w-7 h-7 object-contain">
+                        {% endif %}
+                        {{ site_settings_form.favicon }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Homepage Hero & CTA -->
+        <div class="rounded-xl border border-zinc-200/90 bg-white shadow-2xs overflow-hidden">
+            <div class="px-6 py-4 border-b border-zinc-100">
+                <h3 class="text-sm font-bold text-zinc-950">2. Homepage Copy</h3>
+            </div>
+            <div class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-zinc-700 mb-1">Hero Top Badge</label>
+                    {{ site_settings_form.hero_badge }}
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-zinc-700 mb-1">Hero Headline</label>
+                    {{ site_settings_form.hero_title }}
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-zinc-700 mb-1">Hero Subtitle</label>
+                    {{ site_settings_form.hero_subtitle }}
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-zinc-100">
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-700 mb-1">Bottom CTA Title</label>
+                        {{ site_settings_form.cta_title }}
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-700 mb-1">Bottom CTA Subtitle</label>
+                        {{ site_settings_form.cta_subtitle }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Contact & Social Links -->
+        <div class="rounded-xl border border-zinc-200/90 bg-white shadow-2xs overflow-hidden">
+            <div class="px-6 py-4 border-b border-zinc-100">
+                <h3 class="text-sm font-bold text-zinc-950">3. Contact &amp; Social Links</h3>
+            </div>
+            <div class="p-6 space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-700 mb-1">Contact Email</label>
+                        {{ site_settings_form.contact_email }}
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-700 mb-1">Contact Phone</label>
+                        {{ site_settings_form.contact_phone }}
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-700 mb-1">Business Hours</label>
+                        {{ site_settings_form.business_hours }}
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-zinc-700 mb-1">Office Address</label>
+                    {{ site_settings_form.office_address }}
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-zinc-100">
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-700 mb-1">LinkedIn URL</label>
+                        {{ site_settings_form.linkedin_url }}
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-700 mb-1">GitHub URL</label>
+                        {{ site_settings_form.github_url }}
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-700 mb-1">Facebook URL</label>
+                        {{ site_settings_form.facebook_url }}
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-700 mb-1">X / Twitter URL</label>
+                        {{ site_settings_form.twitter_url }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. SEO & Feature Toggles -->
+        <div class="rounded-xl border border-zinc-200/90 bg-white shadow-2xs overflow-hidden">
+            <div class="px-6 py-4 border-b border-zinc-100">
+                <h3 class="text-sm font-bold text-zinc-950">4. SEO &amp; Feature Controls</h3>
+            </div>
+            <div class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-zinc-700 mb-1">Meta Description (SEO)</label>
+                    {{ site_settings_form.meta_description }}
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-zinc-700 mb-1">Footer Copyright Text</label>
+                    {{ site_settings_form.footer_copyright }}
+                </div>
+                <div class="pt-2 flex flex-wrap gap-6">
+                    <label class="inline-flex items-center gap-2 text-xs font-medium text-zinc-700 cursor-pointer">
+                        {{ site_settings_form.accepting_orders }}
+                        <span>Accepting New Orders</span>
+                    </label>
+                    <label class="inline-flex items-center gap-2 text-xs font-medium text-zinc-700 cursor-pointer">
+                        {{ site_settings_form.accepting_consultations }}
+                        <span>Accepting Consultations</span>
+                    </label>
+                    <label class="inline-flex items-center gap-2 text-xs font-medium text-zinc-700 cursor-pointer">
+                        {{ site_settings_form.show_portfolio_section }}
+                        <span>Show Portfolio on Homepage</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+        <!-- 5. Google AdSense -->
+        <div class="rounded-xl border border-zinc-200/90 bg-white shadow-2xs overflow-hidden">
+            <div class="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
+                <h3 class="text-sm font-bold text-zinc-950">5. Google AdSense</h3>
+                <a href="/ads.txt" target="_blank" class="text-xs font-semibold text-emerald-600 hover:underline">View /ads.txt &rarr;</a>
+            </div>
+            <div class="p-6 space-y-4">
+                <label class="inline-flex items-center gap-2 text-xs font-medium text-zinc-700 cursor-pointer">
+                    {{ site_settings_form.adsense_enabled }}
+                    <span>Enable AdSense script on public pages</span>
+                </label>
+                <div>
+                    <label class="block text-xs font-medium text-zinc-700 mb-1">AdSense Publisher / Client ID</label>
+                    {{ site_settings_form.adsense_client_id }}
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-zinc-700 mb-1">Custom ads.txt Content (Optional — auto-generated from Client ID if left blank)</label>
+                    {{ site_settings_form.ads_txt_content }}
+                </div>
+            </div>
+        </div>
+
+        <div class="flex justify-end">
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 transition cursor-pointer shadow-xs">
+                Save Website Settings
+            </button>
+        </div>
+    </form>
+
+    <form id="remove-logo-form" method="post" action="{% url 'accounts:dashboard' %}?tab=settings" class="hidden">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="remove_site_logo">
+    </form>
 {% endif %}
 
 <script>
     (function () {
-        // Slide-over Client Drawer (Add + Edit)
         const drawer = document.getElementById('client-drawer');
         const drawerBackdrop = document.getElementById('client-drawer-backdrop');
         const drawerForm = document.getElementById('client-drawer-form');
@@ -963,7 +1460,6 @@
         if (drawerBackdrop) drawerBackdrop.addEventListener('click', closeDrawer);
         document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDrawer(); });
 
-        // Avatar Preview
         const input = document.getElementById('avatar-input');
         const label = document.getElementById('avatar-filename');
         const img = document.getElementById('form-avatar-preview');
@@ -982,7 +1478,6 @@
             });
         }
 
-        // Password Show/Hide
         document.querySelectorAll('[data-toggle-password]').forEach(function (btn) {
             btn.addEventListener('click', function () {
                 const field = document.getElementById(btn.getAttribute('data-toggle-password'));

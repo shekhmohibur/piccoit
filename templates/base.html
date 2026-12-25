@@ -3,21 +3,38 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Piccoit | Business Automation &amp; IT Solutions{% endblock %}</title>
+    <meta name="description" content="{{ site_settings.meta_description }}">
+    {% if site_settings.favicon %}<link rel="icon" href="{{ site_settings.favicon.url }}">{% endif %}
+    <title>{% block title %}{{ site_settings.site_name|default:"Piccoit" }} | {{ site_settings.tagline|default:"Business Automation & IT Solutions" }}{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }</style>
+    {% if site_settings.adsense_enabled and site_settings.adsense_client_id and request.resolver_match.app_name != 'accounts' %}
+        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ site_settings.adsense_client_id }}" crossorigin="anonymous"></script>
+    {% endif %}
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 </head>
-<body class="bg-stone-50 text-zinc-900 antialiased flex flex-col min-h-screen">
+<body class="bg-stone-50 text-zinc-900 antialiased flex flex-col min-h-screen overflow-x-hidden">
     <!-- Topbar -->
     <header class="sticky top-0 z-50 border-b border-zinc-200/80 bg-white/90 backdrop-blur-md">
-        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 h-16 flex items-center justify-between gap-4">
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 h-16 flex items-center justify-between gap-3 sm:gap-4">
             <!-- Brand -->
-            <a href="{% url 'landing:index' %}" class="flex items-center gap-2.5 text-xl font-extrabold tracking-tight text-zinc-950 shrink-0">
-                <span class="w-8 h-8 rounded-lg bg-zinc-950 text-emerald-400 flex items-center justify-center text-sm font-black border border-zinc-800 shadow-xs">P</span>
-                <span>Picco<span class="text-emerald-600">it</span></span>
+            <a href="{% url 'landing:index' %}" class="flex items-center gap-2.5 shrink-0 min-w-0">
+                {% if site_settings.logo %}
+                    <img src="{{ site_settings.logo.url }}" alt="{{ site_settings.site_name|default:'Piccoit' }} Logo" class="h-8 w-auto object-contain">
+                {% else %}
+                    <span class="w-8 h-8 rounded-lg bg-zinc-950 text-emerald-400 flex items-center justify-center text-sm font-black border border-zinc-800 shrink-0">
+                        {{ site_settings.site_name|default:"P"|slice:":1" }}
+                    </span>
+                {% endif %}
+                <span class="text-lg font-extrabold tracking-tight text-zinc-950 truncate">
+                    Picco<span class="text-emerald-500">it</span>
+                </span>
             </a>
 
-            <!-- Center Pill Nav -->
-            <nav class="hidden md:flex items-center gap-1 p-1 rounded-full bg-zinc-100/90 border border-zinc-200/70 text-sm font-medium">
+            <!-- Center Pill Nav (Desktop) -->
+            <nav class="hidden lg:flex items-center gap-1 p-1 rounded-full bg-zinc-100/90 border border-zinc-200/70 text-sm font-medium">
                 <a href="{% url 'landing:index' %}"
                    class="px-4 py-1.5 rounded-full transition {% if request.resolver_match.url_name == 'index' and request.resolver_match.app_name == 'landing' %}bg-white text-zinc-950 shadow-xs{% else %}text-zinc-600 hover:text-zinc-950{% endif %}">
                     Home
@@ -36,10 +53,10 @@
                 </a>
             </nav>
 
-            <!-- Right Actions / Avatar Dropdown -->
-            <div class="hidden md:flex items-center gap-3 text-sm font-medium shrink-0">
+            <!-- Right Actions / Avatar Dropdown (Desktop) -->
+            <div class="hidden lg:flex items-center gap-3 text-sm font-medium shrink-0">
                 <a href="{% url 'landing:consultation' %}"
-                   class="px-4 py-2 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 transition shadow-xs">
+                   class="px-4 py-2 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 transition shadow-xs whitespace-nowrap">
                     Book Consultation
                 </a>
 
@@ -64,7 +81,7 @@
                                     {% if user.is_superuser %}Admin{% elif user.is_staff %}Staff{% else %}Client{% endif %}
                                 </span>
                             </span>
-                            <svg class="w-4 h-4 text-zinc-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <svg class="w-4 h-4 text-zinc-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
                             </svg>
                         </button>
@@ -134,87 +151,135 @@
                         </div>
                     </div>
                 {% else %}
-                    <a href="{% url 'accounts:login' %}" class="px-3.5 py-2 rounded-xl text-zinc-700 hover:text-zinc-950 hover:bg-zinc-100 transition">
+                    <a href="{% url 'accounts:login' %}" class="px-3.5 py-2 rounded-xl text-zinc-700 hover:text-zinc-950 hover:bg-zinc-100 transition whitespace-nowrap">
                         Log In
                     </a>
-                    <a href="{% url 'accounts:signup' %}" class="px-3.5 py-2 rounded-xl border border-zinc-300 text-zinc-800 hover:bg-zinc-100 transition">
+                    <a href="{% url 'accounts:signup' %}" class="px-3.5 py-2 rounded-xl border border-zinc-300 text-zinc-800 hover:bg-zinc-100 transition whitespace-nowrap">
                         Sign Up
                     </a>
                 {% endif %}
             </div>
 
-            <!-- Mobile Menu Toggle -->
-            <button type="button" id="mobile-menu-btn" aria-label="Toggle navigation menu" aria-expanded="false"
-                    class="md:hidden inline-flex items-center justify-center p-2 rounded-lg text-zinc-600 hover:bg-zinc-100 transition cursor-pointer">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-                </svg>
-            </button>
+            <!-- Mobile / Tablet Right Controls -->
+            <div class="flex lg:hidden items-center gap-2 shrink-0">
+                <a href="{% url 'landing:consultation' %}"
+                   class="hidden sm:inline-flex px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition shadow-xs">
+                    Book Consultation
+                </a>
+                <button type="button" id="mobile-menu-btn" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobile-menu"
+                        class="inline-flex items-center justify-center p-2 rounded-xl text-zinc-700 hover:bg-zinc-100 transition cursor-pointer">
+                    <svg id="mobile-icon-open" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                    <svg id="mobile-icon-close" class="w-6 h-6 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
         </div>
 
-        <!-- Mobile Menu -->
-        <div id="mobile-menu" class="hidden md:hidden border-t border-zinc-200 bg-white px-6 py-4 space-y-2 text-sm font-medium">
-            {% if user.is_authenticated %}
-                <div class="flex items-center gap-3 pb-3 mb-2 border-b border-zinc-100">
-                    {% if user.profile.avatar %}
-                        <img src="{{ user.profile.avatar.url }}" alt="{{ user.get_full_name|default:user.username }}"
-                             class="w-10 h-10 rounded-full object-cover">
-                    {% else %}
-                        <span class="w-10 h-10 rounded-full bg-zinc-900 text-emerald-400 flex items-center justify-center text-sm font-bold uppercase">
-                            {{ user.first_name|slice:":1"|default:user.username|slice:":1" }}
-                        </span>
-                    {% endif %}
-                    <div class="min-w-0">
-                        <p class="font-semibold text-zinc-950 truncate">{{ user.get_full_name|default:user.username }}</p>
-                        <p class="text-xs text-zinc-500 truncate">{{ user.email|default:user.username }}</p>
-                    </div>
-                </div>
-            {% endif %}
-
-            <a href="{% url 'landing:index' %}" class="block px-3 py-2 rounded-lg text-zinc-700 hover:bg-zinc-100">Home</a>
-            <a href="{% url 'services:list' %}" class="block px-3 py-2 rounded-lg text-zinc-700 hover:bg-zinc-100">Services</a>
-            <a href="{% url 'portfolio:list' %}" class="block px-3 py-2 rounded-lg text-zinc-700 hover:bg-zinc-100">Portfolio</a>
-            <a href="{% url 'landing:consultation' %}" class="block px-3 py-2 rounded-lg text-emerald-700 font-semibold hover:bg-emerald-50">Book Consultation</a>
-
-            <div class="pt-3 mt-2 border-t border-zinc-200 flex flex-col gap-2">
+        <!-- Mobile / Tablet Dropdown Menu -->
+        <div id="mobile-menu" class="hidden lg:hidden border-t border-zinc-200 bg-white/95 backdrop-blur-md shadow-lg max-h-[calc(100vh-4rem)] overflow-y-auto">
+            <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-4 space-y-2 text-sm font-medium">
                 {% if user.is_authenticated %}
-                    <a href="{% url 'accounts:dashboard' %}" class="block py-2.5 text-center rounded-xl bg-emerald-600 text-white font-semibold">Dashboard</a>
-                    <a href="{% url 'accounts:profile' %}" class="block py-2.5 text-center rounded-xl border border-zinc-300 text-zinc-700">Profile &amp; Security</a>
-                    <form method="post" action="{% url 'accounts:logout' %}">
-                        {% csrf_token %}
-                        <button type="submit" class="w-full py-2.5 rounded-xl bg-zinc-950 text-white cursor-pointer">Sign Out</button>
-                    </form>
-                {% else %}
-                    <a href="{% url 'accounts:login' %}" class="block py-2.5 text-center rounded-xl border border-zinc-300 text-zinc-700">Log In</a>
-                    <a href="{% url 'accounts:signup' %}" class="block py-2.5 text-center rounded-xl bg-emerald-600 text-white font-semibold">Sign Up</a>
+                    <div class="flex items-center gap-3 pb-3 mb-2 border-b border-zinc-100">
+                        {% if user.profile.avatar %}
+                            <img src="{{ user.profile.avatar.url }}" alt="{{ user.get_full_name|default:user.username }}"
+                                 class="w-10 h-10 rounded-full object-cover shrink-0">
+                        {% else %}
+                            <span class="w-10 h-10 rounded-full bg-zinc-900 text-emerald-400 flex items-center justify-center text-sm font-bold uppercase shrink-0">
+                                {{ user.first_name|slice:":1"|default:user.username|slice:":1" }}
+                            </span>
+                        {% endif %}
+                        <div class="min-w-0">
+                            <p class="font-semibold text-zinc-950 truncate">{{ user.get_full_name|default:user.username }}</p>
+                            <p class="text-xs text-zinc-500 truncate">{{ user.email|default:user.username }}</p>
+                        </div>
+                    </div>
                 {% endif %}
+
+                <a href="{% url 'landing:index' %}"
+                   class="block px-3.5 py-2.5 rounded-xl transition {% if request.resolver_match.url_name == 'index' and request.resolver_match.app_name == 'landing' %}bg-zinc-100 text-zinc-950 font-semibold{% else %}text-zinc-700 hover:bg-zinc-100{% endif %}">
+                    Home
+                </a>
+                <a href="{% url 'services:list' %}"
+                   class="block px-3.5 py-2.5 rounded-xl transition {% if request.resolver_match.app_name == 'services' %}bg-zinc-100 text-zinc-950 font-semibold{% else %}text-zinc-700 hover:bg-zinc-100{% endif %}">
+                    Services
+                </a>
+                <a href="{% url 'portfolio:list' %}"
+                   class="block px-3.5 py-2.5 rounded-xl transition {% if request.resolver_match.app_name == 'portfolio' %}bg-zinc-100 text-zinc-950 font-semibold{% else %}text-zinc-700 hover:bg-zinc-100{% endif %}">
+                    Portfolio
+                </a>
+                <a href="{% url 'landing:consultation' %}"
+                   class="block px-3.5 py-2.5 rounded-xl transition {% if request.resolver_match.url_name == 'consultation' %}bg-emerald-50 text-emerald-700 font-semibold{% else %}text-emerald-700 font-semibold hover:bg-emerald-50{% endif %}">
+                    Book Consultation
+                </a>
+
+                <div class="pt-3 mt-2 border-t border-zinc-200 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'accounts:dashboard' %}" class="block py-2.5 text-center rounded-xl bg-emerald-600 text-white font-semibold hover:bg-emerald-700 transition">
+                            Dashboard
+                        </a>
+                        <a href="{% url 'accounts:profile' %}" class="block py-2.5 text-center rounded-xl border border-zinc-300 text-zinc-700 hover:bg-zinc-50 transition">
+                            Profile &amp; Security
+                        </a>
+                        {% if user.is_staff %}
+                            <a href="/admin/" class="sm:col-span-2 block py-2.5 text-center rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-700 font-semibold hover:bg-emerald-100 transition">
+                                Admin Panel
+                            </a>
+                        {% endif %}
+                        <form method="post" action="{% url 'accounts:logout' %}" class="sm:col-span-2">
+                            {% csrf_token %}
+                            <button type="submit" class="w-full py-2.5 rounded-xl bg-zinc-950 text-white font-semibold hover:bg-zinc-800 transition cursor-pointer">
+                                Sign Out
+                            </button>
+                        </form>
+                    {% else %}
+                        <a href="{% url 'accounts:login' %}" class="block py-2.5 text-center rounded-xl border border-zinc-300 text-zinc-700 hover:bg-zinc-50 transition">
+                            Log In
+                        </a>
+                        <a href="{% url 'accounts:signup' %}" class="block py-2.5 text-center rounded-xl bg-emerald-600 text-white font-semibold hover:bg-emerald-700 transition">
+                            Sign Up
+                        </a>
+                    {% endif %}
+                </div>
             </div>
         </div>
     </header>
 
-    <main class="flex-1">
+    <main class="flex-1 w-full">
         {% block content %}{% endblock %}
     </main>
 
-    <footer class="border-t border-zinc-800 bg-zinc-950 text-zinc-400 py-12">
-        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 flex flex-col md:flex-row items-center justify-between gap-6 text-sm">
+    <!-- Responsive Footer -->
+    <footer class="border-t border-zinc-800 bg-zinc-950 text-zinc-400 py-10 sm:py-12">
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 flex flex-col md:flex-row items-center justify-between gap-6 text-sm text-center md:text-left">
             <div>
-                <a href="{% url 'landing:index' %}" class="text-lg font-extrabold text-white">
-                    Picco<span class="text-emerald-500">it</span>
+                <a href="{% url 'landing:index' %}" class="inline-flex items-center gap-2 text-lg font-extrabold text-white">
+                    <span>Picco<span class="text-emerald-500">it</span></span>
                 </a>
-                <p class="mt-1 text-zinc-400">Business Automation &amp; Enterprise IT Solutions</p>
+                <p class="mt-1 text-zinc-400">{{ site_settings.tagline|default:"Business Automation & Enterprise IT Solutions" }}</p>
             </div>
-            <div class="flex flex-wrap items-center gap-6">
+            <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
                 <a href="{% url 'services:list' %}" class="hover:text-white transition">Services</a>
                 <a href="{% url 'portfolio:list' %}" class="hover:text-white transition">Portfolio</a>
                 <a href="{% url 'landing:consultation' %}" class="hover:text-white transition">Book Consultation</a>
+                <a href="{% url 'landing:about' %}" class="hover:text-white transition">About</a>
+                <a href="{% url 'landing:privacy_policy' %}" class="hover:text-white transition">Privacy Policy</a>
+                <a href="{% url 'landing:terms' %}" class="hover:text-white transition">Terms</a>
                 {% if user.is_authenticated %}
                     <a href="{% url 'accounts:dashboard' %}" class="hover:text-white transition">Client Portal</a>
                 {% else %}
                     <a href="{% url 'accounts:login' %}" class="hover:text-white transition">Client Login</a>
                 {% endif %}
             </div>
-            <p class="text-zinc-500">&copy; {% now "Y" %} Piccoit. All rights reserved.</p>
+            <p class="text-zinc-500 text-xs sm:text-sm">
+                {% if site_settings.footer_copyright %}
+                    {{ site_settings.footer_copyright }}
+                {% else %}
+                    &copy; {% now "Y" %} {{ site_settings.site_name|default:"Piccoit" }}. All rights reserved.
+                {% endif %}
+            </p>
         </div>
     </footer>
 
@@ -222,16 +287,33 @@
         (function () {
             const btn = document.getElementById('mobile-menu-btn');
             const menu = document.getElementById('mobile-menu');
+            const iconOpen = document.getElementById('mobile-icon-open');
+            const iconClose = document.getElementById('mobile-icon-close');
+
+            function setMobileMenu(open) {
+                if (!menu || !btn) return;
+                menu.classList.toggle('hidden', !open);
+                btn.setAttribute('aria-expanded', String(open));
+                if (iconOpen && iconClose) {
+                    iconOpen.classList.toggle('hidden', open);
+                    iconClose.classList.toggle('hidden', !open);
+                }
+            }
+
             if (btn && menu) {
                 btn.addEventListener('click', function () {
-                    const isHidden = menu.classList.toggle('hidden');
-                    btn.setAttribute('aria-expanded', String(!isHidden));
+                    setMobileMenu(menu.classList.contains('hidden'));
+                });
+
+                window.addEventListener('resize', function () {
+                    if (window.innerWidth >= 1024) setMobileMenu(false);
                 });
             }
 
             const userBtn = document.getElementById('public-user-btn');
             const userDropdown = document.getElementById('public-user-dropdown');
             const userMenu = document.getElementById('public-user-menu');
+
             if (userBtn && userDropdown) {
                 userBtn.addEventListener('click', function () {
                     const isHidden = userDropdown.classList.toggle('hidden');
@@ -244,12 +326,42 @@
                         userBtn.setAttribute('aria-expanded', 'false');
                     }
                 });
+            }
 
-                document.addEventListener('keydown', function (e) {
-                    if (e.key === 'Escape') {
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') {
+                    setMobileMenu(false);
+                    if (userDropdown && userBtn) {
                         userDropdown.classList.add('hidden');
                         userBtn.setAttribute('aria-expanded', 'false');
                     }
+                }
+            });
+        })();
+    </script>
+
+    <div id="cookie-banner" class="hidden fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:max-w-md z-50 rounded-2xl bg-zinc-950 text-white border border-zinc-800 p-4 shadow-2xl">
+        <p class="text-xs text-zinc-300 leading-relaxed">
+            We use cookies for essential site functionality and to serve relevant ads via Google AdSense.
+            <a href="{% url 'landing:privacy_policy' %}" class="text-emerald-400 underline ml-1">Privacy Policy</a>
+        </p>
+        <div class="mt-3 flex justify-end gap-2">
+            <button type="button" id="cookie-accept-btn" class="px-4 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-500 transition cursor-pointer">
+                Accept
+            </button>
+        </div>
+    </div>
+    <script>
+        (function () {
+            const banner = document.getElementById('cookie-banner');
+            const acceptBtn = document.getElementById('cookie-accept-btn');
+            if (banner && !localStorage.getItem('piccoit_cookies_accepted')) {
+                banner.classList.remove('hidden');
+            }
+            if (acceptBtn) {
+                acceptBtn.addEventListener('click', function () {
+                    localStorage.setItem('piccoit_cookies_accepted', '1');
+                    banner.classList.add('hidden');
                 });
             }
         })();

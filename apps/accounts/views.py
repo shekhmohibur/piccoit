@@ -10,17 +10,20 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from apps.landing.models import Inquiry
 from apps.portfolio.models import Project
 from apps.services.models import Service
+from apps.landing.models import SiteSettings
+from .forms import SiteSettingsForm
 from .forms import (
     ClientRecordForm,
     LoginForm,
     ProfileUpdateForm,
     ProjectForm,
     ServiceForm,
+    ServiceOrderForm,
     SignUpForm,
     StyledPasswordChangeForm,
     UserProfileDetailsForm,
 )
-from .models import ClientRecord, UserProfile
+from .models import ClientRecord, ServiceOrder, UserProfile
 
 User = get_user_model()
 
@@ -83,7 +86,7 @@ def _render_dashboard(request, default_tab='overview'):
     user_profile, _ = UserProfile.objects.get_or_create(user=request.user)
     is_admin_user = request.user.is_staff or request.user.is_superuser
 
-    valid_tabs = {'overview', 'profile', 'security'}
+    valid_tabs = {'overview', 'orders', 'profile', 'security', 'settings'}
     if is_admin_user:
         valid_tabs.update({'services', 'projects', 'users'})
 
@@ -91,12 +94,28 @@ def _render_dashboard(request, default_tab='overview'):
     if active_tab not in valid_tabs:
         active_tab = default_tab
 
+    # Pre-fill order form from profile and optional ?service=<slug>
+    order_initial = {
+        'client_name': user_profile.company or request.user.get_full_name() or request.user.username,
+        'email': request.user.email or '',
+        'phone': user_profile.phone or '',
+    }
+    service_slug = request.GET.get('service', '').strip()
+    if service_slug:
+        matched_service = Service.objects.filter(slug=service_slug, is_active=True).first()
+        if matched_service:
+            order_initial['service'] = matched_service.pk
+            order_initial['project_title'] = matched_service.name
+
     user_form = ProfileUpdateForm(instance=request.user)
     details_form = UserProfileDetailsForm(instance=user_profile)
     password_form = StyledPasswordChangeForm(request.user)
     service_form = ServiceForm()
     project_form = ProjectForm()
     client_form = ClientRecordForm()
+    order_form = ServiceOrderForm(initial=order_initial)
+    site_settings_obj = SiteSettings.load()
+    site_settings_form = SiteSettingsForm(instance=site_settings_obj)
 
     if request.method == 'POST':
         action = request.POST.get('action', '')
@@ -129,6 +148,100 @@ def _render_dashboard(request, default_tab='overview'):
                 update_session_auth_hash(request, user)
                 messages.success(request, 'Your password has been updated.')
                 return redirect(f"{reverse('accounts:dashboard')}?tab=security")
+
+        elif action == 'place_order':
+            active_tab = 'orders'
+            order_form = ServiceOrderForm(request.POST)
+            if order_form.is_valid():
+                order = order_form.save(commit=False)
+                order.user = request.user
+                order.save()
+                messages.success(
+                    request,
+                    f'Order #{order.pk} ("{order.project_title}") submitted. Our team will review it shortly.',
+                )
+                return redirect(f"{reverse('accounts:dashboard')}?tab=orders")
+
+        elif is_admin_user and action == 'update_order_status':
+            order = get_object_or_404(ServiceOrder, pk=request.POST.get('order_id'))
+            new_status = request.POST.get('status', '')
+            valid_statuses = {choice[0] for choice in ServiceOrder.OrderStatus.choices}
+            if new_status in valid_statuses:
+                order.status = new_status
+                order.save(update_fields=['status'])
+                messages.success(
+                    request,
+                    f'Order #{order.pk} status updated to {order.get_status_display()}.',
+                )
+            return redirect(f"{reverse('accounts:dashboard')}?tab=orders")
+
+        elif is_admin_user and action == 'convert_order_to_client':
+            order = get_object_or_404(ServiceOrder, pk=request.POST.get('order_id'))
+            if order.client_record:
+                messages.info(request, f'Order #{order.pk} is already linked to Clients & Billing.')
+            else:
+                notes_parts = []
+                if order.budget:
+                    notes_parts.append(f'Budget: {order.budget}')
+                if order.requirements:
+                    notes_parts.append(order.requirements)
+                record = ClientRecord.objects.create(
+                    client_name=order.client_name,
+                    phone=order.phone,
+                    email=order.email,
+                    address=order.address,
+                    deliverable_type=order.deliverable_type,
+                    service_name=order.project_title,
+                    billing_type=order.billing_preference,
+                    duration=order.timeline,
+                    notes=' | '.join(notes_parts),
+                )
+                order.client_record = record
+                if order.status == ServiceOrder.OrderStatus.PENDING:
+                    order.status = ServiceOrder.OrderStatus.APPROVED
+                order.save(update_fields=['client_record', 'status'])
+                messages.success(
+                    request,
+                    f'Order #{order.pk} converted to Client & Billing. Set billing amounts on Overview.',
+                )
+            return redirect(f"{reverse('accounts:dashboard')}?tab=orders")
+
+        elif is_admin_user and action == 'delete_order':
+            order = get_object_or_404(ServiceOrder, pk=request.POST.get('order_id'))
+            order_id = order.pk
+            order.delete()
+            messages.success(request, f'Order #{order_id} deleted.')
+            return redirect(f"{reverse('accounts:dashboard')}?tab=orders")
+
+        elif is_admin_user and action == 'convert_inquiry_to_client':
+            inquiry = get_object_or_404(Inquiry, pk=request.POST.get('inquiry_id'))
+            ClientRecord.objects.create(
+                client_name=inquiry.company or inquiry.full_name,
+                email=inquiry.email,
+                service_name=inquiry.get_service_display(),
+                notes=f"From inquiry by {inquiry.full_name}: {inquiry.message}",
+            )
+            messages.success(
+                request,
+                f'Inquiry from "{inquiry.full_name}" added to Clients & Billing.',
+            )
+            return redirect('accounts:dashboard')
+
+        elif is_admin_user and action == 'delete_inquiry':
+            inquiry = get_object_or_404(Inquiry, pk=request.POST.get('inquiry_id'))
+            name = inquiry.full_name
+            inquiry.delete()
+            messages.success(request, f'Inquiry from "{name}" deleted.')
+            return redirect('accounts:dashboard')
+
+        elif not is_admin_user and action == 'delete_own_inquiry':
+            own_filter = Q(user=request.user)
+            if request.user.email:
+                own_filter |= Q(user__isnull=True, email__iexact=request.user.email)
+            inquiry = get_object_or_404(Inquiry.objects.filter(own_filter), pk=request.POST.get('inquiry_id'))
+            inquiry.delete()
+            messages.success(request, 'Your inquiry has been removed.')
+            return redirect('accounts:dashboard')
 
         elif is_admin_user and action == 'save_client':
             active_tab = 'overview'
@@ -256,12 +369,32 @@ def _render_dashboard(request, default_tab='overview'):
                 messages.success(request, f'User @{username} has been deleted.')
             return redirect(f"{reverse('accounts:dashboard')}?tab=users")
 
+        elif is_admin_user and action == 'save_site_settings':
+            active_tab = 'settings'
+            site_settings_form = SiteSettingsForm(
+                request.POST,
+                request.FILES,
+                instance=site_settings_obj,
+            )
+            if site_settings_form.is_valid():
+                site_settings_form.save()
+                messages.success(request, 'Website settings have been updated.')
+                return redirect(f"{reverse('accounts:dashboard')}?tab=settings")
+
+        elif is_admin_user and action == 'remove_site_logo':
+            if site_settings_obj.logo:
+                site_settings_obj.logo.delete(save=True)
+                messages.success(request, 'Site logo removed.')
+            return redirect(f"{reverse('accounts:dashboard')}?tab=settings")
+
     user_search = request.GET.get('q', '').strip()
     client_search = request.GET.get('client_q', '').strip()
     status_filter = request.GET.get('status', '').strip()
 
     if is_admin_user:
         inquiries = Inquiry.objects.select_related('user').order_by('-created_at')
+        orders = ServiceOrder.objects.select_related('user', 'service', 'client_record').order_by('-created_at')
+        pending_orders_count = orders.filter(status=ServiceOrder.OrderStatus.PENDING).count()
         all_services = Service.objects.all()
         all_projects = Project.objects.all()
         all_users = User.objects.select_related('profile').order_by('-date_joined')
@@ -302,6 +435,8 @@ def _render_dashboard(request, default_tab='overview'):
         if request.user.email:
             inquiry_filter |= Q(user__isnull=True, email__iexact=request.user.email)
         inquiries = Inquiry.objects.filter(inquiry_filter).order_by('-created_at')
+        orders = ServiceOrder.objects.filter(user=request.user).select_related('service').order_by('-created_at')
+        pending_orders_count = orders.count()
         all_services = Service.objects.none()
         all_projects = Project.objects.none()
         all_users = User.objects.none()
@@ -317,6 +452,11 @@ def _render_dashboard(request, default_tab='overview'):
         'is_admin_user': is_admin_user,
         'inquiries': inquiries,
         'inquiry_count': inquiries.count(),
+        'orders': orders,
+        'orders_count': orders.count(),
+        'pending_orders_count': pending_orders_count,
+        'order_status_choices': ServiceOrder.OrderStatus.choices,
+        'order_form': order_form,
         'total_users': User.objects.count() if is_admin_user else 0,
         'active_services_count': Service.objects.filter(is_active=True).count() if is_admin_user else 0,
         'portfolio_count': Project.objects.count() if is_admin_user else 0,
@@ -340,6 +480,7 @@ def _render_dashboard(request, default_tab='overview'):
         'user_form': user_form,
         'details_form': details_form,
         'password_form': password_form,
+        'site_settings_form': site_settings_form,
     }
     return render(request, 'accounts/dashboard.html', context)
 
