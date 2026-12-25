@@ -151,10 +151,11 @@ LOGIN_REDIRECT_URL = 'accounts:dashboard'
 
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 EMAIL_HOST = 'smtp.gmail.com'
-EMAIL_PORT = 587
-EMAIL_USE_TLS = True
-EMAIL_HOST_USER = 'shekhmohibur@gmail.com'          # Your SMTP email
-EMAIL_HOST_PASSWORD = 'jjed jfop gdkf pxlq' # Gmail App Password (not normal password)
+EMAIL_PORT = 465
+EMAIL_USE_SSL = True
+EMAIL_USE_TLS = False
+EMAIL_HOST_USER = 'piccoitt@gmail.com'          # Your SMTP email
+EMAIL_HOST_PASSWORD = 'zzrzwpljsougtskl' # Gmail App Password (not normal password)
 DEFAULT_FROM_EMAIL = 'Piccoit <piccoitt@gmail.com>'
 
 
