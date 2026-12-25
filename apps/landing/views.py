@@ -6,6 +6,8 @@ from apps.services.models import Service
 from .models import Inquiry, SiteSettings
 from django.conf import settings
 from django.core.mail import send_mail
+from django.template.loader import render_to_string
+from django.http import HttpResponse, JsonResponse
 
 def _get_user_defaults(user):
     if not user.is_authenticated:
@@ -61,7 +63,15 @@ def _handle_inquiry_post(request):
     site_settings_obj = SiteSettings.load()
     site_name = site_settings_obj.site_name or 'Piccoit'
 
-    # 1. Return confirmation email to the client
+# 1. Return confirmation email to the client (HTML + plain-text fallback)
+    html_message = render_to_string(
+        'landing/emails/inquiry_confirmation.html',
+        {
+            'inquiry': inquiry,
+            'site_name': site_name,
+        },
+    )
+
     send_mail(
         subject=f"We received your inquiry — {site_name}",
         message=(
@@ -75,6 +85,7 @@ def _handle_inquiry_post(request):
         ),
         from_email=settings.DEFAULT_FROM_EMAIL,
         recipient_list=[inquiry.email],
+        html_message=html_message,
         fail_silently=True,
     )
 
@@ -121,12 +132,17 @@ def consultation(request):
 
     if request.method == 'POST':
         ok, form_data, errors = _handle_inquiry_post(request)
+        is_ajax = request.headers.get('X-Requested-With') == 'XMLHttpRequest'
+
         if ok:
-            messages.success(
-                request,
-                'Your consultation is booked. Our engineering team will reach out within 1 business day.',
-            )
+            success_msg = 'Your consultation is booked. Our engineering team will reach out within 1 business day.'
+            if is_ajax:
+                return JsonResponse({'ok': True, 'message': success_msg})
+            messages.success(request, success_msg)
             return redirect('landing:consultation')
+
+        if is_ajax:
+            return JsonResponse({'ok': False, 'errors': errors}, status=400)
         for err in errors:
             messages.error(request, err)
 

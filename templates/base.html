@@ -13,9 +13,10 @@
     {% if site_settings.adsense_enabled and site_settings.adsense_client_id and request.resolver_match.app_name != 'accounts' %}
         <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ site_settings.adsense_client_id }}" crossorigin="anonymous"></script>
     {% endif %}
+    <script src="https://unpkg.com/htmx.org@2.0.4"></script>
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 </head>
-<body class="bg-stone-50 text-zinc-900 antialiased flex flex-col min-h-screen overflow-x-hidden">
+<body hx-boost="true" class="h-full text-zinc-900 antialiased selection:bg-emerald-100 selection:text-emerald-900">
     <!-- Topbar -->
     <header class="sticky top-0 z-50 border-b border-zinc-200/80 bg-white/90 backdrop-blur-md">
         <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 h-16 flex items-center justify-between gap-3 sm:gap-4">
@@ -137,7 +138,7 @@
                             </div>
 
                             <div class="pt-1.5 mt-1 border-t border-zinc-100 px-1.5">
-                                <form method="post" action="{% url 'accounts:logout' %}">
+                                <form method="post" action="{% url 'accounts:logout' %}" hx-boost="false">
                                     {% csrf_token %}
                                     <button type="submit"
                                             class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-red-600 hover:bg-red-50 transition cursor-pointer">

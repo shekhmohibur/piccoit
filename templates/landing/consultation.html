@@ -94,8 +94,8 @@
                         {% endfor %}
                     </div>
                 {% endif %}
-
-                <form method="post" class="mt-7 grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div id="consultation-feedback" class="hidden mb-5 rounded-xl p-4 text-sm font-medium"></div>
+                <form method="post" class="mt-7 grid grid-cols-1 sm:grid-cols-2 gap-5" id="consultation-form">
                     {% csrf_token %}
 
                     <div>
@@ -144,7 +144,7 @@
                             Direct response from Piccoit engineering within 1 business day.
                         </p>
                         <button type="submit"
-                                class="px-8 py-3.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 transition shadow-sm cursor-pointer shrink-0">
+                                class="px-8 py-3.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 transition shadow-sm cursor-pointer shrink-0" id="consultation-submit">
                             Confirm Consultation Request
                         </button>
                     </div>
@@ -153,4 +153,46 @@
         </div>
     </div>
 </section>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const form = document.getElementById('consultation-form');
+    const submitBtn = document.getElementById('consultation-submit');
+    const feedback = document.getElementById('consultation-feedback');
+    if (!form) return;
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const originalText = submitBtn.innerHTML;
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = 'Sending...';
+        feedback.className = 'hidden';
+
+        try {
+            const response = await fetch(form.action || window.location.href, {
+                method: 'POST',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                body: new FormData(form),
+            });
+            const data = await response.json();
+
+            if (response.ok && data.ok) {
+                feedback.className = 'mb-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-800';
+                feedback.textContent = data.message;
+                form.classList.add('hidden');
+            } else {
+                feedback.className = 'mb-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-700';
+                feedback.innerHTML = (data.errors || ['Something went wrong. Please try again.']).join('<br>');
+            }
+        } catch (err) {
+            feedback.className = 'mb-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-700';
+            feedback.textContent = 'Network error. Please try again.';
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalText;
+        }
+    });
+});
+</script>
 {% endblock %}
+
