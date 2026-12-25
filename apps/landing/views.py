@@ -5,7 +5,8 @@ from apps.portfolio.models import Project
 from apps.services.models import Service
 from .models import Inquiry
 from .models import Inquiry, SiteSettings
-
+from django.conf import settings
+from django.core.mail import send_mail
 
 def _get_user_defaults(user):
     if not user.is_authenticated:
@@ -57,6 +58,43 @@ def _handle_inquiry_post(request):
         service=service,
         message=message,
     )
+
+    site_settings_obj = SiteSettings.load()
+    site_name = site_settings_obj.site_name or 'Piccoit'
+
+    # 1. Return confirmation email to the client
+    send_mail(
+        subject=f"We received your inquiry — {site_name}",
+        message=(
+            f"Hi {inquiry.full_name},\n\n"
+            f"Thank you for contacting {site_name}. We have received your consultation request "
+            f"regarding {inquiry.get_service_display()}.\n\n"
+            f"Your message:\n{inquiry.message}\n\n"
+            f"Our team will review your details and get back to you shortly.\n\n"
+            f"Best regards,\n"
+            f"{site_name} Team"
+        ),
+        from_email=settings.DEFAULT_FROM_EMAIL,
+        recipient_list=[inquiry.email],
+        fail_silently=True,
+    )
+
+    # 2. Notification email to your admin contact email (if configured in Site Settings)
+    if site_settings_obj.contact_email:
+        send_mail(
+            subject=f"New Inquiry from {inquiry.full_name} ({inquiry.get_service_display()})",
+            message=(
+                f"Name: {inquiry.full_name}\n"
+                f"Email: {inquiry.email}\n"
+                f"Company: {inquiry.company or 'N/A'}\n"
+                f"Service: {inquiry.get_service_display()}\n\n"
+                f"Message:\n{inquiry.message}"
+            ),
+            from_email=settings.DEFAULT_FROM_EMAIL,
+            recipient_list=[site_settings_obj.contact_email],
+            fail_silently=True,
+        )
+        
     return True, form_data, []
 
 
@@ -121,6 +159,7 @@ def robots_txt(request):
         "Allow: /",
         "Disallow: /admin/",
         "Disallow: /accounts/",
+        "Sitemap: https://piccoit.com/sitemap.xml",
     ]
     return HttpResponse("\n".join(lines), content_type="text/plain; charset=utf-8")
 
